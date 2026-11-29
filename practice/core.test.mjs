@@ -117,3 +117,14 @@ test('bestScore keeps the higher score scaled to full marks', () => {
   assert.deepEqual(C.bestScore(1, 9, 1), { score: 1, improved: false });
   assert.deepEqual(C.bestScore(null, 9, 2), { score: 1, improved: true });
 });
+
+test('guinea pig crosses keep B/b on gene 1 and S/s on gene 2 (letters must not be re-mapped)', () => {
+  for (let s = 1; s <= 300; s++) {
+    C.generateRound(rng(s)).filter(p => p.trait === 2).forEach(p => {
+      [p.p1, p.p2].forEach(g => {
+        assert.match(g.slice(0, 2), /^[Bb]{2}$/, g);
+        assert.match(g.slice(2), /^[Ss]{2}$/, g);
+      });
+    });
+  }
+});
