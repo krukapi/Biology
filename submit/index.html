@@ -563,7 +563,20 @@ function goFail(id) {
   c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
 }
 
+function practiceCard(t) {
+  const done = t.submitted;
+  return `<article class="card" id="task-${esc(t.id)}">
+    <div class="card-top"><span><span class="type">แบบฝึก</span>${esc(t.period)} · ${esc(t.full)} คะแนน</span>${done ? '<span class="badge b-green">ทำแล้ว</span>' : ''}</div>
+    <h3>${esc(t.title)}</h3>
+    ${t.desc ? `<p class="desc">${esc(t.desc)}</p>` : ''}
+    <p class="due">${t.dueText ? 'กำหนดส่ง ' + esc(t.dueText) : 'ไม่มีกำหนดส่ง'} · ทำซ้ำได้ ระบบเก็บคะแนนครั้งที่ดีที่สุด</p>
+    ${done ? `<div class="sent">ทำล่าสุด ${esc(t.submittedAt)} (ทำแล้ว ${t.count} รอบ)</div>` : ''}
+    <a class="btn ${done ? 'ghost' : ''}" href="../practice/?task=${encodeURIComponent(t.id)}">${done ? 'เริ่มทำแบบฝึกอีกรอบ' : 'เริ่มทำแบบฝึก'}</a>
+  </article>`;
+}
+
 function card(t) {
+  if (t.type === 'practice') return practiceCard(t);
   let badge = '';
   if (!t.submitted) badge = t.overdue ? '<span class="badge b-red">เลยกำหนด</span>' : '';
   else badge = { pass: '<span class="badge b-green">ผ่าน</span>', fail: '<span class="badge b-red">ไม่ผ่าน · ต้องแก้</span>' }[t.review]
