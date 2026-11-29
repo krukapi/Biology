@@ -1,0 +1,141 @@
+"""Playwright tests for practice/index.html (and submit/teacher hooks in Task 4).
+Run: python3 practice/page.test.py   (from the repo root)"""
+import json, subprocess, sys, time, os
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PORT = 8765
+BASE = f"http://localhost:{PORT}"
+
+ROUND = [
+    {"trait": 0, "p1": "RRYy", "p2": "rryy", "order": [2, 0, 3, 1]},
+    {"trait": 1, "p1": "TtPp", "p2": "ttpp", "order": [0, 1, 2, 3]},
+    {"trait": 2, "p1": "BbSs", "p2": "BbSs", "order": [3, 2, 1, 0]},
+]
+
+# Solves the current step through the DOM using PracticeCore.expected, then presses ตรวจ.
+SOLVE_STEP = r"""(wrongOnce) => {
+  const S = window.__practice.state, C = PracticeCore, p = S.problems[S.pi], e = C.expected(p);
+  const q = sel => document.querySelector(sel), click = sel => { const b = q(sel); if (!b) throw new Error('missing ' + sel); if (!b.classList.contains('on')) b.click(); };
+  const tree = g => ({ l1: [g[0], g[1]], l2: [[g[2], g[3]], [g[2], g[3]]] });
+  if (S.step === 1) e.alleles.forEach((a, i) => { click(`[data-row="${i}"] [data-allele="${a.allele}"]`); click(`[data-row="${i}"] [data-dom="${a.dom ? 1 : 0}"]`); });
+  if (S.step === 2) ['p1', 'p2'].forEach(k => { let g0 = e[k].slice(0, 2);
+      if (wrongOnce && k === 'p1') g0 = g0[0] !== g0[1] ? g0[0] + g0[0] : g0[0].toUpperCase() + g0[0].toLowerCase();
+      click(`[data-par="${k}"][data-gene="0"] [data-geno="${g0}"]`); click(`[data-par="${k}"][data-gene="1"] [data-geno="${e[k].slice(2)}"]`); });
+  if (S.step === 3) ['p1', 'p2'].forEach(k => { const t = tree(e[k]);
+      t.l1.forEach((v, i) => click(`[data-tree="${k}"] [data-l1="${i}"] [data-v="${v}"]`));
+      t.l2.forEach((pair, i) => pair.forEach((v, j) => click(`[data-tree="${k}"] [data-l2="${i}-${j}"] [data-v="${v}"]`))); });
+  if (S.step === 4) ['p1', 'p2'].forEach(k => click(`[data-count-par="${k}"] [data-n="${e.count[k]}"]`));
+  if (S.step === 5) [...document.querySelectorAll('[data-cell]')].map(c => c.dataset.cell).forEach(id => {
+      const [r, c] = id.split('-').map(Number), g = C.child(S.cols[c], S.rows[r]);
+      click(`[data-cell="${id}"] [data-cg="0"][data-v="${g.slice(0, 2)}"]`); click(`[data-cell="${id}"] [data-cg="1"][data-v="${g.slice(2)}"]`); });
+  if (S.step === 6) {
+    const set = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
+    Object.entries(e.geno).forEach(([k, v]) => set(q(`input[data-geno-key="${k}"]`), v));
+    Object.entries(e.pheno).forEach(([k, v]) => set(q(`input[data-pheno-key="${k}"]`), v));
+  }
+  document.querySelector('#checkBtn').click();
+  return [S.pi, S.step];
+}"""
+
+
+def serve():
+    return subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def login(page):
+    page.goto(BASE + "/config.js")  # any page on this origin, to set localStorage
+    page.evaluate("""() => { localStorage.setItem('room','4-5'); localStorage.setItem('no','1');
+                             localStorage.setItem('pin','1111'); localStorage.setItem('name','ทดสอบ ระบบ'); }""")
+
+
+def stub_api(page, submits, fail_submit=False):
+    def handle(route):
+        body = json.loads(route.request.post_data or "{}")
+        a = body.get("action")
+        if a == "startPractice":
+            data = {"attemptId": "u1", "problems": ROUND, "full": 2, "best": None}
+        elif a == "submitPractice":
+            submits.append(body["args"])
+            if fail_submit and len(submits) == 1:
+                return route.abort()
+            data = {"raw": 18, "score": 2, "best": 2, "improved": True, "full": 2}
+        else:
+            data = None
+        route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True, "data": data}))
+    page.route("**/macros/**", handle)
+
+
+def solve_all(page, wrong_step2_first=False):
+    first_wrong_done = False
+    for _ in range(60):
+        st = page.evaluate("() => ({pi: __practice.state.pi, step: __practice.state.step, done: __practice.state.finished})")
+        if st["done"]:
+            return
+        wrong = wrong_step2_first and not first_wrong_done and st["pi"] == 0 and st["step"] == 2
+        page.evaluate(SOLVE_STEP, wrong)
+        if wrong:
+            first_wrong_done = True
+        page.wait_for_timeout(30)
+    raise AssertionError("did not finish")
+
+
+def run():
+    srv = serve(); time.sleep(0.8)
+    fails = []
+    def check(name, cond):
+        print(("PASS " if cond else "FAIL ") + name)
+        if not cond: fails.append(name)
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+
+            # 1. no login → redirect to submit
+            pg = b.new_page()
+            pg.goto(BASE + "/practice/?task=P01"); pg.wait_for_timeout(500)
+            check("no login redirects to submit", "/submit/" in pg.url)
+
+            # 2. full correct round
+            pg = b.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+            subs = []; stub_api(pg, subs); login(pg); pg.goto(BASE + "/practice/?task=P01"); pg.wait_for_function("window.__practice && __practice.state.problems")
+            check("problem text shown", "ถั่วลันเตา" in pg.inner_text("#problemText"))
+            # duplicate warning on RRYy before pressing ตรวจ
+            for _ in range(2):  # step 1 and 2
+                pg.evaluate(SOLVE_STEP, False); pg.wait_for_timeout(30)
+            pg.click('[data-tree="p1"] [data-l1="0"] [data-v="R"]'); pg.click('[data-tree="p1"] [data-l1="1"] [data-v="R"]')
+            pg.click('[data-tree="p1"] [data-l2="0-0"] [data-v="Y"]'); pg.click('[data-tree="p1"] [data-l2="1-0"] [data-v="Y"]')
+            check("duplicate leaf warning appears live", "ซ้ำ" in pg.inner_text('[data-tree="p1"]'))
+            solve_all(pg)
+            pg.wait_for_selector("#result"); pg.wait_for_timeout(200)
+            check("final screen shows 18 / 18", "18 / 18" in pg.inner_text("#result"))
+            check("submitted 3x6 first answers", len(subs) == 1 and len(subs[0][4]) == 3 and all(len(x) == 6 for x in subs[0][4]))
+            raw = pg.evaluate("(fa) => PracticeCore.gradeAttempt(__practice.state.problems, fa)", subs[0][4])
+            check("submitted answers grade to 18", raw == 18)
+            check("no page errors", not errs)
+            pg.set_viewport_size({"width": 400, "height": 900})
+            check("no horizontal scroll at 400px", pg.evaluate("document.documentElement.scrollWidth <= 400"))
+
+            # 3. wrong step 2 once → 17
+            pg = b.new_page(); subs = []; stub_api(pg, subs); login(pg); pg.goto(BASE + "/practice/?task=P01"); pg.wait_for_function("window.__practice && __practice.state.problems")
+            solve_all(pg, wrong_step2_first=True); pg.wait_for_selector("#result"); pg.wait_for_timeout(200)
+            raw = pg.evaluate("(fa) => PracticeCore.gradeAttempt(__practice.state.problems, fa)", subs[0][4])
+            check("one wrong first check grades to 17", raw == 17)
+
+            # 4. submit network failure → retry button, results kept
+            pg = b.new_page(); subs = []; stub_api(pg, subs, fail_submit=True); login(pg); pg.goto(BASE + "/practice/?task=P01"); pg.wait_for_function("window.__practice && __practice.state.problems")
+            solve_all(pg); pg.wait_for_timeout(500)
+            check("retry button visible after failed submit", pg.is_visible("#retrySubmit"))
+            pg.click("#retrySubmit"); pg.wait_for_timeout(500)
+            check("retry submits again and shows result", len(subs) == 2 and "18 / 18" in pg.inner_text("#result"))
+
+            # Task 4 checks are appended below this line
+            b.close()
+    finally:
+        srv.terminate()
+    print("ALL PASS" if not fails else f"{len(fails)} FAILED")
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    run()
