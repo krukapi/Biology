@@ -130,6 +130,35 @@ def run():
             check("retry submits again and shows result", len(subs) == 2 and "18 / 18" in pg.inner_text("#result"))
 
             # Task 4 checks are appended below this line
+            # Task 4: submit page shows the practice task as a link to the practice page
+            PT = {"id": "P01", "title": "ผสม 2 ลักษณะ", "desc": "", "period": "ก่อนกลางภาค", "full": 2, "type": "practice", "questions": [], "answers": [],
+                  "dueText": "", "dueMs": None, "overdue": False, "submitted": False, "submittedAt": "", "status": "", "count": 0, "files": [],
+                  "review": "", "note": "", "sample": {}}
+            def stub_generic(page, table):
+                def h(route):
+                    a = json.loads(route.request.post_data or "{}").get("action")
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True, "data": table.get(a, [])}))
+                page.route("**/macros/**", h)
+            pg = b.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+            stub_generic(pg, {"studentHome": {"tasks": [PT], "score": {"total": None, "full": 100}, "anns": []}})
+            login(pg); pg.goto(BASE + "/submit/"); pg.wait_for_timeout(1200)
+            link = pg.query_selector('a:has-text("เริ่มทำแบบฝึก")')
+            check("submit page links practice task", bool(link) and link.get_attribute("href").endswith("../practice/?task=P01"))
+            check("submit page has no errors", not errs)
+
+            # Task 4: teacher page tags and offers the practice type
+            TT = {"id": "P01", "title": "ผสม 2 ลักษณะ", "desc": "", "rooms": "ALL", "period": "ก่อนกลางภาค", "full": 2, "due": "", "dueText": "",
+                  "open": True, "type": "practice", "questions": []}
+            ADMIN = {"rooms": [{"room": "4-5", "students": 2, "submit": True, "exam": True}], "tasks": [TT], "stats": {}, "exams": [], "examStats": {},
+                     "locked": [], "warned": [], "unlockCode": "", "violationLimit": 4, "periods": ["ก่อนกลางภาค", "หลังกลางภาค"], "now": "2026-11-29T08:00"}
+            pg = b.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+            stub_generic(pg, {"adminData": ADMIN})
+            pg.goto(BASE + "/config.js"); pg.evaluate("() => sessionStorage.setItem('adminToken','t')")
+            pg.goto(BASE + "/teacher/"); pg.wait_for_timeout(1200)
+            check("teacher list tags practice task", "แบบฝึก" in pg.inner_text("#v-app"))
+            pg.evaluate("() => openEditor()"); pg.wait_for_timeout(300)
+            check("teacher editor offers แบบฝึก type", pg.query_selector('#edBody button:has-text("แบบฝึก")') is not None)
+            check("teacher page has no errors", not errs)
             b.close()
     finally:
         srv.terminate()

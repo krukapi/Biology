@@ -579,7 +579,7 @@ function renderAll() {
     <div class="filters">
       <input type="search" placeholder="ค้นหารหัสหรือชื่องาน" value="${esc(A.q)}" oninput="A.q=this.value;renderListOnly()" aria-label="ค้นหางาน">
       <select onchange="A.type=this.value;renderListOnly()" aria-label="กรองงาน">
-        ${[['all','ทุกงาน'],['open','เปิดอยู่'],['closed','ปิดอยู่'],['file','ส่งไฟล์'],['quiz','คำถาม']].map(([v,l]) => `<option value="${v}" ${A.type===v?'selected':''}>${l}</option>`).join('')}
+        ${[['all','ทุกงาน'],['open','เปิดอยู่'],['closed','ปิดอยู่'],['file','ส่งไฟล์'],['quiz','คำถาม'],['practice','แบบฝึก']].map(([v,l]) => `<option value="${v}" ${A.type===v?'selected':''}>${l}</option>`).join('')}
       </select>
     </div>
     <div id="allList">${taskTable(list, null)}</div>
@@ -625,7 +625,7 @@ function taskTable(list, room) {
         <b>${esc(t.title)}</b>
         <div class="t-tags">
           <span class="tag id">${esc(t.id)}</span>
-          <span class="tag ${t.type === 'quiz' ? 'b' : 'g'}">${t.type === 'quiz' ? `คำถาม ${t.questions.length} ข้อ` : 'ส่งไฟล์'}</span>
+          <span class="tag ${t.type === 'quiz' ? 'b' : 'g'}">${t.type === 'quiz' ? `คำถาม ${t.questions.length} ข้อ` : t.type === 'practice' ? 'แบบฝึก' : 'ส่งไฟล์'}</span>
           <span class="tag">${esc(t.period)} · ${t.full} คะแนน</span>
           ${room ? '' : `<span class="tag">${esc(roomsLabel(t.rooms))}</span>`}
         </div>
@@ -808,7 +808,7 @@ function renderGrade() {
   $('gv').innerHTML = `
     <div class="gv-top">
       <button class="btn plain sm" onclick="closeGrade()">← กลับ</button>
-      <h2>${esc(t.title)}<small>${esc(t.id)} · ${t.type === 'quiz' ? 'ตอบคำถาม' : 'ส่งไฟล์'} · ${t.full} คะแนน${t.dueText ? ' · กำหนดส่ง ' + esc(t.dueText) : ''}</small></h2>
+      <h2>${esc(t.title)}<small>${esc(t.id)} · ${t.type === 'quiz' ? 'ตอบคำถาม' : t.type === 'practice' ? 'แบบฝึก (คะแนนดีที่สุด)' : 'ส่งไฟล์'} · ${t.full} คะแนน${t.dueText ? ' · กำหนดส่ง ' + esc(t.dueText) : ''}</small></h2>
       ${rooms.length > 1 ? `<div class="seg" role="group" aria-label="ห้อง">${rooms.map(r => `<button aria-pressed="${r === g.room}" onclick="gRoom('${esc(r)}')">${esc(roomName(r))}</button>`).join('')}</div>` : `<span class="tag">${esc(roomName(g.room))}</span>`}
     </div>
     <div class="gv-bar">
@@ -869,7 +869,7 @@ function bcInner(s) {
     ${sub && sub.status === 'ส่งช้า' ? '<span class="tag a">ส่งช้า</span>' : ''}${gChip(s)}</div>`;
   if (!sub) return head;
   let media;
-  if (t.type === 'quiz') media = `<pre class="answers">${esc(sub.text || '(ไม่มีคำตอบ)')}</pre>`;
+  if (t.type === 'quiz' || t.type === 'practice') media = `<pre class="answers">${esc(sub.text || '(ไม่มีคำตอบ)')}</pre>`;
   else media = sub.files.map((f, k) => f.image
       ? `<button class="bimg" data-id="${esc(f.id)}" onclick="openLbFor('${esc(s.no)}',${sub.files.filter(x => x.image).indexOf(f)})" aria-label="รูปที่ ${k + 1} ของ ${esc(s.name)}">กำลังโหลด…</button>`
       : `<a class="filecard" href="${esc(f.url)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span style="overflow-wrap:anywhere">${esc(f.name)}</span></a>`).join('') || '<span class="muted">ไม่มีไฟล์แนบ</span>';
@@ -972,7 +972,7 @@ function renderPanel(s) {
     </div>`;
   if (!sub) { $('gvMain').innerHTML = head + '<div class="empty">นักเรียนคนนี้ยังไม่ส่งงาน</div>'; return; }
   let body = '';
-  if (t.type === 'quiz') body = `<pre class="answers">${esc(sub.text || '(ไม่มีคำตอบ)')}</pre>`;
+  if (t.type === 'quiz' || t.type === 'practice') body = `<pre class="answers">${esc(sub.text || '(ไม่มีคำตอบ)')}</pre>`;
   else {
     const imgs = sub.files.filter(f => f.image), others = sub.files.filter(f => !f.image);
     if (imgs.length) {
@@ -984,7 +984,7 @@ function renderPanel(s) {
   }
   $('gvMain').innerHTML = head + `<div class="gpanel"><div>${body}</div><div class="gform" id="gform"></div></div>`;
   renderForm();
-  if (t.type !== 'quiz' && sub.files.some(f => f.image)) { showImg(0); loadThumbs(); }
+  if (t.type === 'file' && sub.files.some(f => f.image)) { showImg(0); loadThumbs(); }
 }
 function renderForm() {
   const g = A.g, f = g.form, t = g.data.task;
@@ -1409,6 +1409,7 @@ function renderEditor() {
       <div class="seg" role="group" aria-label="ประเภทงาน">
         <button aria-pressed="${e.type === 'file'}" onclick="setType('file')">ส่งไฟล์</button>
         <button aria-pressed="${e.type === 'quiz'}" onclick="setType('quiz')">ตอบคำถาม</button>
+        <button aria-pressed="${e.type === 'practice'}" onclick="setType('practice')">แบบฝึก</button>
       </div></div>
     <div class="row2">
       <div class="field"><label for="f-title">ชื่องาน</label><input id="f-title" class="inp" value="${esc(e.title)}" oninput="A.ed.title=this.value" placeholder="เช่น ใบงานที่ 3 การแบ่งเซลล์"></div>
@@ -1432,7 +1433,7 @@ function renderEditor() {
     </div>
     ${e.type === 'quiz' ? quizEditor() : ''}`;
 }
-function setType(t) { A.ed.type = t; if (A.ed.autoId) A.ed.id = nextId(t === 'quiz' ? 'Q' : 'W'); if (t === 'quiz' && !A.ed.questions.length) addQ(true); renderEditor(); }
+function setType(t) { A.ed.type = t; if (A.ed.autoId) A.ed.id = nextId(t === 'quiz' ? 'Q' : t === 'practice' ? 'P' : 'W'); if (t === 'quiz' && !A.ed.questions.length) addQ(true); renderEditor(); }
 function pickRoom(r) {
   let sel = String(A.ed.rooms || '').split(',').map(s => s.trim()).filter(x => x && x.toUpperCase() !== 'ALL');
   if (r === 'ALL') sel = [];
