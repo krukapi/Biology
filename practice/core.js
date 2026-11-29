@@ -18,8 +18,9 @@ var PracticeCore = (function () {
   function sortPair(x, y) { return (isUp(x) || !isUp(y)) ? x + y : y + x; }
   function letters(p) { var g = TRAITS[p.trait].g; return [g[0].L, g[0].L.toLowerCase(), g[1].L, g[1].L.toLowerCase()]; }
   function mapCross(s, trait) {
-    var g = TRAITS[trait].g;
-    return s.replace(/A/g, g[0].L).replace(/a/g, g[0].L.toLowerCase()).replace(/B/g, g[1].L).replace(/b/g, g[1].L.toLowerCase());
+    var g = TRAITS[trait].g, map = { A: g[0].L, a: g[0].L.toLowerCase(), B: g[1].L, b: g[1].L.toLowerCase() };
+    // แทนทีละตัวอักษร (ถ้าแทนทีละรอบ ตัว B ของยีนที่ 1 จะถูกแทนซ้ำเป็นยีนที่ 2)
+    return s.split('').map(function (c) { return map[c]; }).join('');
   }
   function homo(s) { return s[0] === s[1] || s[2] === s[3]; }
   function canon(s) { return sortPair(s[0], s[1]) + sortPair(s[2], s[3]); }
