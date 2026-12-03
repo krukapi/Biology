@@ -128,3 +128,19 @@ test('guinea pig crosses keep B/b on gene 1 and S/s on gene 2 (letters must not 
     });
   }
 });
+
+test('step 3 accepts a short tree: one branch for a homozygous gene, no repeats needed', () => {
+  const p = P('RRYy', 'rryy');
+  const short = { p1: { l1: ['R', null], l2: [['Y', 'y'], [null, null]] }, p2: { l1: ['r', null], l2: [['y', null], [null, null]] } };
+  assert.equal(C.gradeStep(3, p, short), true);
+});
+
+test('step 3 short tree still has to cover every gamete type', () => {
+  const p = P('RrYy', 'rryy');
+  const missingR = { p1: { l1: ['R', null], l2: [['Y', 'y'], [null, null]] }, p2: { l1: ['r', null], l2: [['y', null], [null, null]] } };
+  assert.equal(C.gradeStep(3, p, missingR), false);
+  const missingY = { p1: { l1: ['R', 'r'], l2: [['Y', 'y'], ['y', null]] }, p2: { l1: ['r', null], l2: [['y', null], [null, null]] } };
+  assert.equal(C.gradeStep(3, p, missingY), false);
+  const foreign = { p1: { l1: ['R', 'r'], l2: [['Y', 'y'], ['Y', 'y']] }, p2: { l1: ['r', 'R'], l2: [['y', null], ['y', null]] } };
+  assert.equal(C.gradeStep(3, p, foreign), false);
+});
