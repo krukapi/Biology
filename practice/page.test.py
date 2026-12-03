@@ -22,9 +22,11 @@ SOLVE_STEP = r"""(wrongOnce) => {
   if (S.step === 2) ['p1', 'p2'].forEach(k => { let g0 = e[k].slice(0, 2);
       if (wrongOnce && k === 'p1') g0 = g0[0] !== g0[1] ? g0[0] + g0[0] : g0[0].toUpperCase() + g0[0].toLowerCase();
       click(`[data-par="${k}"][data-gene="0"] [data-geno="${g0}"]`); click(`[data-par="${k}"][data-gene="1"] [data-geno="${e[k].slice(2)}"]`); });
-  if (S.step === 3) ['p1', 'p2'].forEach(k => { const t = tree(e[k]);
-      t.l1.forEach((v, i) => click(`[data-tree="${k}"] [data-l1="${i}"] [data-v="${v}"]`));
-      t.l2.forEach((pair, i) => pair.forEach((v, j) => click(`[data-tree="${k}"] [data-l2="${i}-${j}"] [data-v="${v}"]`))); });
+  if (S.step === 3) ['p1', 'p2'].forEach(k => { const g = e[k], u1 = [...new Set([g[0], g[1]])], u2 = [...new Set([g[2], g[3]])];
+      const clear = sel => { const on = q(sel + ' button.on'); if (on) on.click(); };
+      [0, 1].forEach(i => { if (i >= u1.length) return clear(`[data-tree="${k}"] [data-l1="${i}"]`);
+        click(`[data-tree="${k}"] [data-l1="${i}"] [data-v="${u1[i]}"]`);
+        [0, 1].forEach(j => j < u2.length ? click(`[data-tree="${k}"] [data-l2="${i}-${j}"] [data-v="${u2[j]}"]`) : clear(`[data-tree="${k}"] [data-l2="${i}-${j}"]`)); }); });
   if (S.step === 4) ['p1', 'p2'].forEach(k => click(`[data-count-par="${k}"] [data-n="${e.count[k]}"]`));
   if (S.step === 5) [...document.querySelectorAll('[data-cell]')].map(c => c.dataset.cell).forEach(id => {
       const [r, c] = id.split('-').map(Number), g = C.child(S.cols[c], S.rows[r]);
@@ -128,6 +130,32 @@ def run():
             check("retry button visible after failed submit", pg.is_visible("#retrySubmit"))
             pg.click("#retrySubmit"); pg.wait_for_timeout(500)
             check("retry submits again and shows result", len(subs) == 2 and "18 / 18" in pg.inner_text("#result"))
+
+            # hints on every step + review of passed steps and earlier problems
+            pg = b.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+            subs = []; stub_api(pg, subs); login(pg); pg.goto(BASE + "/practice/?task=P01"); pg.wait_for_function("window.__practice && __practice.state.problems")
+            words = ["เด่นกว่า", "เฮเทอโรไซกัส", "กิ่งเดียว", "2ⁿ", "หัวคอลัมน์", "จำนวนช่อง"]
+            hint_ok = True
+            for n in range(6):
+                pg.click("#hintBtn"); pg.wait_for_timeout(30)
+                hint_ok = hint_ok and words[n] in pg.inner_text("#stepHint")
+                pg.evaluate(SOLVE_STEP, False); pg.wait_for_timeout(30)
+            check("hint button gives a step-specific hint on all 6 steps", hint_ok)
+            pg.evaluate(SOLVE_STEP, False); pg.evaluate(SOLVE_STEP, False); pg.wait_for_timeout(30)   # problem 2, now at step 3
+            pg.click('#stepbar [data-step="1"]'); pg.wait_for_timeout(50)
+            check("clicking a passed step opens review", pg.is_visible("#reviewBar") and "ขั้นที่ 1" in pg.inner_text("#stepTitle") and not pg.is_visible("#checkBtn"))
+            pg.click("#backToWork"); pg.wait_for_timeout(50)
+            check("back to work returns to the current step", "ขั้นที่ 3" in pg.inner_text("#stepTitle") and pg.is_visible("#checkBtn"))
+            pg.click('[data-goto-problem="0"]'); pg.wait_for_timeout(50)
+            check("earlier problem can be reviewed", pg.is_visible("#reviewBar") and "ข้อ 1" in pg.inner_text("#qno") and "หนูตะเภา" not in pg.inner_text("#problemText"))
+            pg.click('#stepbar [data-step="3"]'); pg.wait_for_timeout(50)
+            check("review of problem 1 step 3 shows the tree read-only", pg.query_selector('[data-tree="p1"] button:not([disabled])') is None)
+            pg.click("#backToWork"); pg.wait_for_timeout(50)
+            solve_all(pg); pg.wait_for_selector("#result"); pg.wait_for_timeout(200)
+            check("review and hints do not change the score (18)", pg.evaluate("(fa) => PracticeCore.gradeAttempt(__practice.state.problems, fa)", subs[0][4]) == 18)
+            pg.click('[data-goto-problem="2"]'); pg.wait_for_timeout(50)
+            check("result screen can open problem 3 for review", pg.is_visible("#reviewBar") and "ข้อ 3" in pg.inner_text("#qno"))
+            check("no page errors (review/hints)", not errs)
 
             # Task 4 checks are appended below this line
             # Task 4: submit page shows the practice task as a link to the practice page

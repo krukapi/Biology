@@ -90,9 +90,18 @@ var PracticeCore = (function () {
     if (ka.join() !== ke.join()) return false;
     return ke.every(function (k) { var v = parseFrac(ans[k]); return v !== null && Math.abs(v - parseFrac(exp[k])) < 1e-9; });
   }
+  // แผนผังแตกแขนง: ช่องที่เว้นว่าง (null) ไม่นับ — ยีนพันธุ์แท้ใช้กิ่งเดียวพอ, เติมซ้ำก็ไม่ผิด
+  // ถูกเมื่อกิ่งแรกครบทุกแอลลีลของยีนที่ 1 และทุกกิ่งที่ใช้ แตกกิ่งที่สองครบทุกแอลลีลของยีนที่ 2
+  function filled(a) { return Array.isArray(a) ? a.filter(function (x) { return x != null && x !== ''; }) : null; }
+  function sameSet(a, b) { return a !== null && a.length > 0 && a.every(function (x) { return b.indexOf(x) >= 0; }) && b.every(function (x) { return a.indexOf(x) >= 0; }); }
   function treeOk(t, s) {
-    return t && sameMultiset(t.l1, [s[0], s[1]]) && Array.isArray(t.l2) && t.l2.length === 2 &&
-      t.l2.every(function (b) { return sameMultiset(b, [s[2], s[3]]); });
+    if (!t || !Array.isArray(t.l1) || t.l1.length !== 2 || !Array.isArray(t.l2) || t.l2.length !== 2) return false;
+    if (!sameSet(filled(t.l1), uniq([s[0], s[1]]))) return false;
+    var u2 = uniq([s[2], s[3]]);
+    return t.l1.every(function (v, i) {
+      if (v == null || v === '') return filled(t.l2[i]) !== null && filled(t.l2[i]).length === 0;
+      return sameSet(filled(t.l2[i]), u2);
+    });
   }
 
   function gradeStep(step, p, a) {
