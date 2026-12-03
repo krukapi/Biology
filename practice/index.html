@@ -98,8 +98,12 @@
   .pgroup h3{margin:0 0 8px;font-size:16px}
   .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
   .prow label{font-weight:600}
-  .prow input{width:96px;height:42px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:17px;text-align:center}
-  .prow input.bad{outline:3px solid var(--red);outline-offset:1px}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:4px;border-radius:12px}
+  .frac input{width:64px;height:44px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:20px;font-weight:600;text-align:center;background:#fff}
+  .frac input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
+  .frac .bar{width:72px;height:3px;border-radius:2px;background:var(--ink)}
+  .frac.bad{outline:3px solid var(--red);outline-offset:1px}
+  .ro .frac input{background:#f6f9f9;color:var(--ink)}
 
   .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
   .btn{height:46px;padding:0 22px;border-radius:12px;border:0;background:var(--brand);color:#fff;font:inherit;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none;display:inline-grid;place-items:center}
@@ -179,7 +183,7 @@ const STEPS = [
   ['เซลล์สืบพันธุ์ (แผนผังแตกแขนง)', 'แยกแอลลีลยีนที่ 1 ก่อน แล้วแตกกิ่งแอลลีลยีนที่ 2 จากแต่ละกิ่ง เซลล์สืบพันธุ์จะขึ้นที่ปลายกิ่ง · ยีนที่เป็นพันธุ์แท้ใช้กิ่งเดียวพอ กิ่งที่เหลือเว้นว่างได้'],
   ['จำนวนแบบของเซลล์สืบพันธุ์', 'นับเฉพาะเซลล์สืบพันธุ์ที่ไม่ซ้ำกัน'],
   ['สร้าง F1', 'เลือกจีโนไทป์ของลูกในแต่ละช่องของตารางพันเนตต์'],
-  ['โอกาสเกิดลูก', 'กรอกโอกาสเป็นเศษส่วน เช่น 1/4 หรือ 3/16']
+  ['โอกาสเกิดลูก', 'ตอบเป็นเศษส่วน: พิมพ์ตัวเศษในช่องบน ตัวส่วนในช่องล่าง (กด "ถัดไป" เพื่อไปช่องต่อไป)']
 ];
 const HINTS = [
   'ตัวพิมพ์ใหญ่ = แอลลีลเด่น ตัวพิมพ์เล็ก = แอลลีลด้อย อ่านวงเล็บในโจทย์อีกครั้ง',
@@ -278,8 +282,10 @@ function packed() {
     case 3: return ['p1', 'p2'].every(k => a[k].l1.some(Boolean) && a[k].l1.every((v, i) => !v || a[k].l2[i].some(Boolean))) ? clone(a) : null;
     case 4: return a.p1 && a.p2 ? { p1: a.p1, p2: a.p2 } : null;
     case 5: return a.cells.every(r => r.every(c => c[0] && c[1])) ? { cols: S.cols.slice(), rows: S.rows.slice(), cells: a.cells.map(r => r.map(c => c.join(''))) } : null;
-    case 6: { const e = E(); const ok = Object.keys(e.geno).every(k => String(a.geno[k] || '').trim()) && Object.keys(e.pheno).every(k => String(a.pheno[k] || '').trim());
-              return ok ? { geno: { ...a.geno }, pheno: { ...a.pheno } } : null; }
+    case 6: { const e = E(), full = (m, keys) => keys.every(k => m[k] && m[k][0] && m[k][1]);
+              if (!full(a.geno, Object.keys(e.geno)) || !full(a.pheno, Object.keys(e.pheno))) return null;
+              const str = m => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v[0] + '/' + v[1]]));
+              return { geno: str(a.geno), pheno: str(a.pheno) }; }
   }
 }
 
@@ -289,7 +295,7 @@ function check() {
   if (!ans) return hint('ยังตอบไม่ครบ เลือกหรือกรอกให้ครบทุกช่องก่อนกดตรวจ', false);
   if (S.step === 6) {
     const vals = [...Object.values(ans.geno), ...Object.values(ans.pheno)];
-    if (vals.some(v => String(v).includes('.'))) return hint('ตอบเป็นเศษส่วน เช่น 1/4 ไม่ใช้ทศนิยม', false);
+    if (vals.some(v => /\/0+$/.test(v))) return hint('ตัวส่วนต้องไม่เป็น 0 — ตัวส่วนคือจำนวนช่องทั้งหมด (หรือเศษส่วนที่ทอนแล้ว)', false);
   }
   const ok = C.gradeStep(S.step, P(), ans);
   if (S.first[S.pi][S.step - 1] === null) { S.first[S.pi][S.step - 1] = clone(ans); S.firstOk[S.pi][S.step - 1] = ok; }
@@ -316,8 +322,9 @@ function markWrong() {
   if (S.step === 5) a.cells.forEach((r, i) => r.forEach((c, j) => { if (C.canon(c.join('')) !== C.child(S.cols[j], S.rows[i])) bad(`[data-cell="${i}-${j}"]`); }));
   if (S.step === 6) {
     const same = (x, y) => { const v = C.parseFrac(x); return v !== null && Math.abs(v - C.parseFrac(y)) < 1e-9; };
-    Object.entries(e.geno).forEach(([k, v]) => { if (!same(a.geno[k], v)) bad(`input[data-geno-key="${k}"]`); });
-    Object.entries(e.pheno).forEach(([k, v]) => { if (!same(a.pheno[k], v)) bad(`input[data-pheno-key="${k}"]`); });
+    const fs = x => x ? x[0] + '/' + x[1] : '';
+    Object.entries(e.geno).forEach(([k, v]) => { if (!same(fs(a.geno[k]), v)) bad(`.frac[data-geno-key="${k}"]`); });
+    Object.entries(e.pheno).forEach(([k, v]) => { if (!same(fs(a.pheno[k]), v)) bad(`.frac[data-pheno-key="${k}"]`); });
   }
 }
 function treeOf(g) { return { l1: [g[0], g[1]], l2: [[g[2], g[3]], [g[2], g[3]]] }; }
@@ -325,6 +332,12 @@ function treeOf(g) { return { l1: [g[0], g[1]], l2: [[g[2], g[3]], [g[2], g[3]]]
 /* ---------------- render ---------------- */
 function seg(attrs, opts, selected, cls) {
   return `<div class="seg ${cls || ''}" ${attrs}>${opts.map(o => `<button type="button" data-v="${esc(o)}" class="${o === selected ? 'on' : ''}" aria-pressed="${o === selected}">${esc(o)}</button>`).join('')}</div>`;
+}
+// ช่องเศษส่วน: ตัวเศษอยู่บน ตัวส่วนอยู่ล่าง ใช้แป้นตัวเลขของมือถือ ไม่ต้องพิมพ์ "/"
+function fracRow(kind, k, label, v) {
+  v = v || ['', ''];
+  const box = (part, name) => `<input data-${kind}-key="${k}" data-part="${part}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" enterkeyhint="next" autocomplete="off" value="${esc(v[part === 'n' ? 0 : 1])}" aria-label="${name}">`;
+  return `<div class="prow"><label>${label}</label><div class="frac" data-${kind}-key="${k}">${box('n', 'ตัวเศษ')}<div class="bar" aria-hidden="true"></div>${box('d', 'ตัวส่วน')}</div></div>`;
 }
 function render() {
   const p = P(), lb = L();
@@ -401,8 +414,8 @@ function render() {
   if (S.step === 6) {
     const e = E(), total = S.cols.length * S.rows.length;
     h = `<p class="tag">ตาราง F1 มีทั้งหมด ${total} ช่อง</p><div class="probs">
-      <div class="pgroup"><h3>จีโนไทป์</h3>${Object.keys(e.geno).map(k => `<div class="prow"><label for="g-${k}" class="geno">${k}</label><input id="g-${k}" data-geno-key="${k}" inputmode="numeric" autocomplete="off" value="${esc(a.geno[k] || '')}" placeholder="?/?"></div>`).join('')}</div>
-      <div class="pgroup"><h3>ฟีโนไทป์</h3>${Object.keys(e.pheno).map(k => `<div class="prow"><label for="f-${k}">${esc(lb.pheno[k])}</label><input id="f-${k}" data-pheno-key="${k}" inputmode="numeric" autocomplete="off" value="${esc(a.pheno[k] || '')}" placeholder="?/?"></div>`).join('')}</div></div>`;
+      <div class="pgroup"><h3>จีโนไทป์</h3>${Object.keys(e.geno).map(k => fracRow('geno', k, `<span class="geno">${k}</span>`, a.geno[k])).join('')}</div>
+      <div class="pgroup"><h3>ฟีโนไทป์</h3>${Object.keys(e.pheno).map(k => fracRow('pheno', k, esc(lb.pheno[k]), a.pheno[k])).join('')}</div></div>`;
   }
   $('stepBody').innerHTML = h;
   $('stepBody').classList.toggle('ro', S.review);
@@ -430,11 +443,19 @@ $('stepBody').addEventListener('click', ev => {
 });
 $('stepBody').addEventListener('input', ev => {
   const el = ev.target; if (S.step !== 6 || S.review) return;
-  if (el.dataset.genoKey) S.cur.geno[el.dataset.genoKey] = el.value;
-  if (el.dataset.phenoKey) S.cur.pheno[el.dataset.phenoKey] = el.value;
-  el.classList.remove('bad');
+  if (!el.dataset.part) return;
+  const clean = el.value.replace(/\D/g, '').slice(0, 3); if (clean !== el.value) el.value = clean;
+  const map = el.dataset.genoKey ? S.cur.geno : S.cur.pheno, k = el.dataset.genoKey || el.dataset.phenoKey;
+  map[k] = map[k] || ['', '']; map[k][el.dataset.part === 'n' ? 0 : 1] = clean;
+  const f = el.closest('.frac'); if (f) f.classList.remove('bad');
 });
-$('stepBody').addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches('input') && !S.review) check(); });
+// Enter / ปุ่ม "ถัดไป" บนแป้นตัวเลข: ตัวเศษ → ตัวส่วน → ช่องถัดไป → ช่องสุดท้ายกดตรวจ
+$('stepBody').addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter' || !ev.target.matches('input') || S.review) return;
+  ev.preventDefault();
+  const all = [...$('stepBody').querySelectorAll('input')], i = all.indexOf(ev.target);
+  if (i < all.length - 1) all[i + 1].focus(); else check();
+});
 $('checkBtn').addEventListener('click', check);
 
 /* ---------------- hints ---------------- */

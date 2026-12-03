@@ -33,8 +33,10 @@ SOLVE_STEP = r"""(wrongOnce) => {
       click(`[data-cell="${id}"] [data-cg="0"][data-v="${g.slice(0, 2)}"]`); click(`[data-cell="${id}"] [data-cg="1"][data-v="${g.slice(2)}"]`); });
   if (S.step === 6) {
     const set = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
-    Object.entries(e.geno).forEach(([k, v]) => set(q(`input[data-geno-key="${k}"]`), v));
-    Object.entries(e.pheno).forEach(([k, v]) => set(q(`input[data-pheno-key="${k}"]`), v));
+    const put = (attr, k, v) => { const [n, d] = String(v).includes('/') ? v.split('/') : [v, '1'];
+      set(q(`input[${attr}="${k}"][data-part="n"]`), n); set(q(`input[${attr}="${k}"][data-part="d"]`), d); };
+    Object.entries(e.geno).forEach(([k, v]) => put('data-geno-key', k, v));
+    Object.entries(e.pheno).forEach(([k, v]) => put('data-pheno-key', k, v));
   }
   document.querySelector('#checkBtn').click();
   return [S.pi, S.step];
@@ -156,6 +158,25 @@ def run():
             pg.click('[data-goto-problem="2"]'); pg.wait_for_timeout(50)
             check("result screen can open problem 3 for review", pg.is_visible("#reviewBar") and "ข้อ 3" in pg.inner_text("#qno"))
             check("no page errors (review/hints)", not errs)
+
+            # step 6: fraction answered with two number-pad boxes (no "/" key needed)
+            pg = b.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+            subs = []; stub_api(pg, subs); login(pg); pg.goto(BASE + "/practice/?task=P01"); pg.wait_for_function("window.__practice && __practice.state.problems")
+            for _ in range(5): pg.evaluate(SOLVE_STEP, False); pg.wait_for_timeout(30)
+            ins = pg.query_selector_all("#stepBody input")
+            check("step 6 boxes all open the number pad", len(ins) > 0 and all(i.get_attribute("inputmode") == "numeric" for i in ins))
+            check("step 6 has a numerator and denominator box per answer", len(pg.query_selector_all('#stepBody input[data-part="n"]')) == len(pg.query_selector_all('#stepBody input[data-part="d"]')) == len(ins) // 2)
+            first_n = pg.query_selector('#stepBody input[data-part="n"]')
+            first_n.type("1a/")
+            check("non-digits are stripped while typing", first_n.input_value() == "1")
+            first_n.press("Enter")
+            check("Enter moves from numerator to denominator", pg.evaluate("document.activeElement.dataset.part") == "d")
+            pg.evaluate("""() => { document.querySelectorAll('#stepBody input').forEach(el => { el.value = el.dataset.part === 'd' ? '0' : '1'; el.dispatchEvent(new Event('input', {bubbles: true})); }); }""")
+            pg.click("#checkBtn"); pg.wait_for_timeout(50)
+            check("zero denominator warns without using the first check", "0" in pg.inner_text("#hint") and pg.evaluate("__practice.state.first[0][5]") is None)
+            pg.evaluate(SOLVE_STEP, False); pg.wait_for_timeout(50)
+            check("correct fractions pass step 6", pg.evaluate("__practice.state.pi") == 1 and pg.evaluate("__practice.state.firstOk[0][5]") is True)
+            check("no page errors (fractions)", not errs)
 
             # Task 4 checks are appended below this line
             # Task 4: submit page shows the practice task as a link to the practice page
