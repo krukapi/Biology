@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบบฝึกพงศาวลี</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Pedigree practice linked to the submission system (startPractice / submitPractice).
+   Look: the textbook's pedigree figure (lavender panel) + "แนวการคิด" genotypes under each symbol. */
+:root{--bg:#f4f1f8;--paper:#fff;--fig:#ece6f6;--ink:#1f1a2b;--muted:#655d76;--line:#dcd3ea;--plum:#a82b63;--brand:#1f6f70;--brand-soft:#e2f1f0;--ok:#1e7a46;--ok-soft:#e3f4ea;--bad:#b3261e;--bad-soft:#fce8e6;--tip:#fff3dc;--tip-ink:#6b4300}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans Thai',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit}button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.hidden{display:none!important}sup,sub{font-size:.7em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header.top{background:var(--ink);color:#fff;padding:14px 0 16px}
+header.top a.home{color:#d9cdee;text-decoration:none;font-size:14px}
+header.top h1{margin:2px 0 0;font-size:clamp(24px,4vw,32px);line-height:1.35}
+header.top .who{color:#cfc6dd;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips span{white-space:nowrap;height:34px;padding:0 12px;border-radius:999px;display:inline-grid;place-items:center;font-size:14px;font-weight:600;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
+.chips span.cur{background:var(--brand);border-color:var(--brand);color:#fff}
+.chips span.done{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.chips span.first::after{content:"★";margin-left:4px;font-size:11px}
+.score{margin-left:auto;font-weight:600;color:var(--brand)}
+.banner{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:12px 14px;margin-top:14px}
+.banner a{color:inherit;font-weight:700}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.muted{color:var(--muted)}
+.stem{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--plum);border-radius:14px;padding:12px 16px;margin:12px 0 0}
+.chart{background:var(--fig);border:2px solid #d9c3dc;border-radius:16px;padding:12px 12px 6px;margin-top:12px}
+.chart svg{display:block;width:100%;height:auto;max-height:470px}
+.chart svg .p{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);padding:6px 4px 2px;border-top:1px dashed var(--line);margin-top:4px}
+.legend i{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:5px;border:2px solid var(--ink)}
+.legend .f{border-radius:50%}.legend .a{background:var(--ink)}
+.q h2{margin:0 0 4px;font-size:19px;line-height:1.4}
+.q .lead{margin:0 0 12px;color:var(--muted);font-size:15px}
+.gen-h{margin:14px 0 4px;font-weight:700;color:var(--plum);font-size:15px}
+.prow{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:8px;padding:6px 4px;border-radius:12px}
+.prow.sel{background:var(--brand-soft)}.prow.bad{background:var(--bad-soft)}.prow.good{background:var(--ok-soft)}
+.who2{font-weight:700;font-size:15px;line-height:1.25}.who2 small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr);gap:6px}
+.seg button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;padding:0 4px}
+.seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.seg button:disabled{cursor:default}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.opts button{min-height:54px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:20px;font-weight:600;cursor:pointer}
+.opts button:hover{background:var(--brand-soft)}
+.opts button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opts button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:600;font-size:16px;cursor:pointer;display:inline-grid;place-items:center;text-decoration:none}
+.btn.ghost{background:var(--paper);color:var(--brand);border:1px solid var(--line)}
+.msg{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:15px}
+.msg.bad{background:var(--bad-soft);color:var(--bad)}
+.msg.ok{background:var(--ok-soft);color:var(--ink)}.msg.ok b{color:var(--ok)}
+.msg ul,.tip ul{margin:6px 0 0;padding-left:20px}
+.tip{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--tip);color:var(--tip-ink);font-size:15px}
+.cross{margin:10px 0 0;background:var(--paper);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}
+.cross dt{color:var(--muted)}.cross dd{margin:0;font-weight:600}
+.result{text-align:center}.result .big{font-size:52px;font-weight:700;color:var(--brand);line-height:1.1}
+@media(max-width:420px){.prow{grid-template-columns:62px minmax(0,1fr)}.seg button{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="home" href="../submit/">← กลับหน้างาน</a>
+  <h1>แบบฝึกพงศาวลี</h1>
+  <div class="who" id="who"></div>
+</div></header>
+<main class="wrap">
+  <div id="banner" class="banner hidden" role="alert"></div>
+  <div id="loading" class="card muted">กำลังเตรียมโจทย์…</div>
+
+  <div id="game" class="hidden">
+    <div class="bar"><b id="qno"></b><div class="chips" id="chips"></div><span class="score" id="score"></span></div>
+    <p class="stem" id="stem"></p>
+    <section class="chart" aria-label="แผนภาพพันธุประวัติ">
+      <svg id="ped" role="img" aria-label="แผนภาพพันธุประวัติ"></svg>
+      <div class="legend"><span><i></i>เพศชาย</span><span><i class="f"></i>เพศหญิง</span><span><i class="a"></i><i class="f a"></i>เป็นโรค</span><span>ลำดับลูกเริ่มจากซ้ายไปขวา · แตะสัญลักษณ์เพื่อเลือกคน</span></div>
+    </section>
+    <section class="card q" id="qcard" aria-live="polite">
+      <h2 id="qtitle"></h2>
+      <p class="lead" id="qlead"></p>
+      <div id="body"></div>
+      <div class="msg hidden" id="msg"></div>
+      <div class="tip hidden" id="tip"></div>
+      <div class="row"><button class="btn" id="checkBtn" type="button">ตรวจ</button><button class="btn ghost" id="hintBtn" type="button" aria-expanded="false">💡 คำใบ้</button><button class="btn hidden" id="nextBtn" type="button">ต่อไป</button></div>
+    </section>
+  </div>
+
+  <section id="result" class="card result hidden" aria-live="polite"></section>
+</main>
+
+<script src="../config.js"></script>
+<script src="core.js"></script>
+<script>
+{
+const C = PedigreeCore, $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const load = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const ROMAN = ['', 'I', 'II', 'III'], GT = C.GT;
+const CATS = [['AA', 'AA'], ['Aa', 'Aa'], ['aa', 'aa'], ['AA|Aa', 'AA หรือ Aa']];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fs = C.fracStr, num = s => C.parseFrac(s);
+const fh = x => { const [n, d] = C.frac(x); return d === 1 ? String(n) : `<sup>${n}</sup>⁄<sub>${d}</sub>`; };
+const pa = d => Object.entries(d).reduce((s, [k, w]) => s + w * k / 2, 0);
+const HINTS = [
+  ['หาจีโนไทป์ทีละคน', ['คนที่เป็นโรค = aa (ด้อยพันธุ์แท้)', 'คนปกติที่มีพ่อหรือแม่เป็นโรค → ได้ a มาแน่ ๆ = Aa',
+    'คนปกติที่มีลูกเป็นโรค → ต้องส่ง a ให้ลูก = Aa', 'คนปกติที่ไม่มีข้อมูลยืนยัน = AA หรือ Aa']],
+  ['เขียนการผสมแบบในหนังสือ', ['เขียนจีโนไทป์ของพ่อและแม่ แล้วแยกเซลล์สืบพันธุ์ เช่น Aa → ½ A, ½ a',
+    'จับคู่เซลล์สืบพันธุ์ ลูกที่เป็น aa คือลูกที่เป็นโรค',
+    'ถ้ามีคนเป็น "AA หรือ Aa": ขั้นที่ 1 สมมติว่าเขาเป็น Aa แล้วผสมตามปกติ · ขั้นที่ 2 คูณ ²⁄₃ ตอนท้าย (โอกาสที่เขาเป็น Aa จริง)']]
+];
+
+const S = { room: load('room'), no: load('no'), pin: load('pin'), name: load('name'), task: new URLSearchParams(location.search).get('task'),
+  probs: [], meta: [], attemptId: null, full: 0, pi: 0, step: 0, first: [], firstOk: [], ans: [], mark: [], sel: null, solved: false, opts: [], finished: false, result: null };
+window.__pedigree = { state: S };
+
+async function run(action, ...args) {
+  let res;
+  try { res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, args }) }); }
+  catch (e) { throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'); }
+  const out = await res.json().catch(() => null);
+  if (!out) throw new Error('เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ');
+  if (!out.ok) throw new Error(out.error);
+  return out.data;
+}
+function showError(e) {
+  const msg = String((e && e.message) || e), auth = msg.includes('AUTH:'), b = $('banner');
+  b.innerHTML = esc(msg.replace('AUTH:', '')) + (auth ? ' · <a href="../submit/">เข้าสู่ระบบอีกครั้ง</a>' : '');
+  b.classList.remove('hidden');
+}
+
+// labels (II-3) numbered left to right in each generation
+function labels(pb) {
+  const lab = [], n = [];
+  [1, 2, 3].forEach(g => pb.people.map((p, i) => i).filter(i => pb.people[i].g === g).sort((a, b) => pb.people[a].x - pb.people[b].x)
+    .forEach((i, k) => { lab[i] = `${ROMAN[g]}-${k + 1}`; n[i] = k + 1; }));
+  return { lab, n };
+}
+
+async function start() {
+  if (!(S.room && S.no && S.pin)) { location.replace('../submit/'); return; }
+  $('who').textContent = `${S.name || ''} · ม.${String(S.room).replace('-', '/')} เลขที่ ${S.no}`;
+  if (!S.task) { $('loading').classList.add('hidden'); return showError('ไม่พบรหัสงาน กรุณาเปิดจากหน้าส่งงาน'); }
+  $('banner').classList.add('hidden'); $('result').classList.add('hidden'); $('loading').classList.remove('hidden');
+  try {
+    const d = await run('startPractice', S.room, S.no, S.pin, S.task);
+    if (!Array.isArray(d.problems) || !d.problems.length || !d.problems[0].people) throw new Error('งานนี้ไม่ใช่แบบฝึกพงศาวลี กรุณาเปิดจากหน้าส่งงาน');
+    Object.assign(S, { probs: d.problems, attemptId: d.attemptId, full: d.full, pi: 0, finished: false, result: null,
+      meta: d.problems.map(pb => Object.assign({ cats: C.cats(pb) }, C.risk(pb), labels(pb))),
+      first: d.problems.map(() => [null, null]), firstOk: d.problems.map(() => [null, null]) });
+    $('loading').classList.add('hidden'); $('game').classList.remove('hidden');
+    startProblem();
+  } catch (e) { $('loading').classList.add('hidden'); showError(e); }
+}
+
+function draw() {
+  const pb = S.probs[S.pi], M = S.meta[S.pi], P = pb.people, U = 64, R = 18, Y = g => 40 + (g - 1) * 132, X = i => P[i].x * U;
+  const genCount = pb.kids ? 3 : 2, W = (Math.max(...P.map(p => p.x)) + .7) * U;
+  const L = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  const couples = []; P.forEach(p => { if (p.f !== null && !couples.some(c => c[0] === p.f && c[1] === p.m)) couples.push([p.f, p.m]); });
+  couples.push([P[pb.X].s === 'M' ? pb.X : pb.Y, P[pb.X].s === 'M' ? pb.Y : pb.X]);
+  let s = '', sym = '', seen = {};
+  couples.forEach(([f, m]) => {
+    const key = f + '-' + m; if (seen[key]) return; seen[key] = 1;
+    const y = Y(P[f].g), a = Math.min(X(f), X(m)), b = Math.max(X(f), X(m)), mid = (a + b) / 2;
+    s += L(a + R, y, b - R, y);
+    const kids = P.map((p, i) => i).filter(i => P[i].f === f && P[i].m === m); if (!kids.length) return;
+    const ky = Y(P[kids[0]].g), sy = ky - 44, xs = kids.map(X);
+    s += L(mid, y, mid, sy) + L(Math.min(...xs, mid), sy, Math.max(...xs, mid), sy);
+    xs.forEach(kx => { s += L(kx, sy, kx, ky - R); });
+  });
+  P.forEach((p, i) => {
+    const cx = X(i), cy = Y(p.g), fill = p.a ? 'var(--ink)' : 'var(--paper)';
+    if (S.sel === i) sym += `<circle cx="${cx}" cy="${cy}" r="${R + 8}" fill="none" stroke="var(--brand)" stroke-width="4"/>`;
+    sym += `<g class="p" data-p="${i}">${p.s === 'M' ? `<rect x="${cx - R}" y="${cy - R}" width="${2 * R}" height="${2 * R}" fill="${fill}"/>` : `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${fill}"/>`}<rect class="hit" x="${cx - 30}" y="${cy - 30}" width="60" height="92"/></g>`;
+    sym += `<text x="${cx}" y="${cy + R + 20}">${M.n[i]}</text>`;
+    const a = S.ans[i]; if (a) sym += `<text x="${cx}" y="${cy + R + 42}" class="gt ${S.mark[i] || ''}">${a === 'AA|Aa' ? 'AA/Aa' : a}</text>`;
+  });
+  for (let g = 1; g <= genCount; g++) sym += `<text x="6" y="${Y(g) + 7}" class="gen">${ROMAN[g]}</text>`;
+  const svg = $('ped');
+  svg.setAttribute('viewBox', `-6 0 ${W + 12} ${Y(genCount) + 64}`);
+  svg.innerHTML = `<style>line{stroke:var(--ink);stroke-width:2.2}rect,circle{stroke:var(--ink);stroke-width:2.6}rect.hit{fill:transparent;stroke:none}text{font:500 18px 'IBM Plex Sans Thai',sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}text.gen{font-size:21px;text-anchor:start;fill:var(--plum);font-weight:600}text.gt{font-style:italic;font-weight:700;fill:var(--brand);font-size:17px}text.gt.good{fill:var(--ok)}text.gt.bad{fill:var(--bad)}</style><g>${s}</g>${sym}`;
+  svg.setAttribute('aria-label', 'แผนภาพพันธุประวัติ ' + P.map((p, i) => `${M.lab[i]} ${p.s === 'M' ? 'ชาย' : 'หญิง'}${p.a ? ' เป็นโรค' : ''}`).join(', '));
+}
+
+function startProblem() { const pb = S.probs[S.pi]; Object.assign(S, { ans: pb.people.map(() => null), mark: pb.people.map(() => null), sel: null, step: 0, solved: false }); show(); }
+function header() {
+  $('qno').textContent = `ข้อ ${S.pi + 1}/${S.probs.length}`;
+  $('chips').innerHTML = ['จีโนไทป์ทุกคน', 'โอกาสของลูก'].map((t, i) => {
+    const st = S.firstOk[S.pi][i], fin = i < S.step || (i === S.step && S.solved);
+    return `<span class="${fin ? 'done' + (st ? ' first' : '') : i === S.step ? 'cur' : ''}">${t}</span>`;
+  }).join('');
+  $('score').textContent = `ถูกครั้งแรก ${S.firstOk.flat().filter(Boolean).length} / ${S.probs.length * 2}`;
+}
+function show() {
+  const pb = S.probs[S.pi], M = S.meta[S.pi], X = M.lab[pb.X], Y = M.lab[pb.Y], nKids = pb.people.filter(p => p.g === 3).length;
+  $('stem').textContent = `จากพันธุประวัติของครอบครัวหนึ่งที่เป็น${pb.disease} ซึ่งควบคุมด้วยแอลลีลด้อยบนออโตโซม (A แทนแอลลีลปกติ, a แทนแอลลีลก่อโรค) ` +
+    (pb.kids ? `บุคคล ${X} และ ${Y} แต่งงานกันและมีลูก ${nKids} คน` : `บุคคล ${X} และ ${Y} แต่งงานกันและยังไม่มีลูก`);
+  header(); draw();
+  $('msg').className = 'msg hidden'; $('tip').classList.add('hidden'); $('hintBtn').setAttribute('aria-expanded', 'false');
+  $('nextBtn').classList.add('hidden'); $('checkBtn').classList.toggle('hidden', S.step !== 0);
+  if (S.step === 0) {
+    $('qtitle').textContent = 'ระบุจีโนไทป์ของทุกคนในแผนภาพ';
+    $('qlead').textContent = 'แตะสัญลักษณ์ในแผนภาพหรือเลือกจากรายชื่อด้านล่าง ถ้าสรุปไม่ได้ว่าเป็น AA หรือ Aa ให้เลือก "AA หรือ Aa"';
+    renderList(); return;
+  }
+  $('qtitle').textContent = `หาก ${X} และ ${Y} วางแผนจะมีลูก${pb.kids ? 'เพิ่มอีก' : ''}หนึ่งคน ลูกจะมีโอกาสเป็น${pb.disease}เท่าใด`;
+  $('qlead').textContent = 'ใช้จีโนไทป์ที่หาได้ในขั้นแรก แล้วเขียนการผสม';
+  const sure = d => d[0] ? { 1: 1 } : d;            // the classic slip: treating "AA หรือ Aa" as Aa for sure
+  const vals = new Set([fs(M.risk), fs(pa(sure(M.dX)) * pa(sure(M.dY)))]);
+  for (const v of shuffle(['1/4', '1/2', '1/3', '1/6', '1/9', '1/8', '2/3', '3/4'])) { if (vals.size >= 4) break; vals.add(v); }
+  S.opts = [...vals].sort((a, b) => num(a) - num(b));
+  $('body').innerHTML = `<div class="opts">${S.opts.map((v, k) => `<button type="button" data-k="${k}">${fh(num(v))}</button>`).join('')}</div>`;
+}
+function renderList() {
+  const pb = S.probs[S.pi], M = S.meta[S.pi], P = pb.people;
+  let h = '';
+  [1, 2, 3].forEach(g => {
+    const ids = P.map((p, i) => i).filter(i => P[i].g === g).sort((a, b) => P[a].x - P[b].x); if (!ids.length) return;
+    h += `<div class="gen-h">รุ่นที่ ${ROMAN[g]}</div>`;
+    ids.forEach(i => {
+      h += `<div class="prow ${S.sel === i ? 'sel' : ''} ${S.mark[i] || ''}" id="row-${i}"><div class="who2">${M.lab[i]}<small>${P[i].s === 'M' ? 'ชาย' : 'หญิง'} · ${P[i].a ? 'เป็นโรค' : 'ปกติ'}</small></div>
+        <div class="seg" role="group" aria-label="จีโนไทป์ของ ${M.lab[i]}">${CATS.map(([v, t]) => `<button type="button" data-p="${i}" data-v="${v}" class="${S.ans[i] === v ? 'on' : ''}" aria-pressed="${S.ans[i] === v}" ${S.solved ? 'disabled' : ''}>${t}</button>`).join('')}</div></div>`;
+    });
+  });
+  $('body').innerHTML = h;
+}
+$('ped').addEventListener('click', ev => {
+  const g = ev.target.closest('[data-p]'); if (!g) return;
+  S.sel = +g.dataset.p; draw();
+  if (S.step === 0) { renderList(); const r = $('row-' + S.sel); if (r) r.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+});
+$('body').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b || b.disabled) return;
+  if (S.step === 0) { const i = +b.dataset.p; S.ans[i] = b.dataset.v; S.mark[i] = null; S.sel = i; draw(); renderList(); return; }
+  const M = S.meta[S.pi], v = S.opts[+b.dataset.k], ok = v === fs(M.risk), msg = $('msg');
+  if (S.first[S.pi][1] === null) { S.first[S.pi][1] = v; S.firstOk[S.pi][1] = ok; }
+  if (!ok) {
+    b.classList.add('wrong'); b.disabled = true; msg.className = 'msg bad';
+    msg.textContent = (M.dX[0] || M.dY[0]) ? 'ยังไม่ใช่ — มีคนที่เป็น "AA หรือ Aa" ให้สมมติว่าเขาเป็น Aa แล้วผสมตามปกติ จากนั้นคูณ ²⁄₃ ตอนท้าย' : 'ยังไม่ใช่ — ลองแยกเซลล์สืบพันธุ์ของพ่อและแม่ แล้วนับลูกที่เป็น aa';
+    header(); return;
+  }
+  b.classList.add('right'); $('body').querySelectorAll('button').forEach(x => { x.disabled = true; });
+  msg.className = 'msg ok'; msg.innerHTML = explainRisk(); S.solved = true; finishStep();
+});
+const gam = d => d === 2 ? 'a' : d === 1 ? '½ A, ½ a' : 'A';
+function explainRisk() {
+  const pb = S.probs[S.pi], M = S.meta[S.pi], unsure = [[pb.X, M.dX], [pb.Y, M.dY]].filter(([, d]) => d[0]);
+  const base = d => d[0] ? 1 : +Object.keys(d)[0];
+  const core = (base(M.dX) / 2) * (base(M.dY) / 2), names = unsure.map(([i]) => M.lab[i]).join(' และ ');
+  const cross = `<dl class="cross"><dt>รุ่น P</dt><dd>${M.lab[pb.X]}: ${GT[base(M.dX)]} × ${M.lab[pb.Y]}: ${GT[base(M.dY)]}</dd>
+    <dt>เซลล์สืบพันธุ์</dt><dd>${gam(base(M.dX))} &nbsp;|&nbsp; ${gam(base(M.dY))}</dd><dt>ลูกเป็น aa</dt><dd>${fs(core)}</dd></dl>`;
+  if (!unsure.length) return `<b>ถูกต้อง — โอกาสเป็นโรค ${fs(M.risk)}</b>${cross}`;
+  const why = unsure.map(([i, d]) => `<li>${M.lab[i]} ไม่เป็นโรค แต่พ่อแม่เป็น Aa × Aa → ลูกเป็น AA : Aa : aa = 1 : 2 : 1 ตัด aa ออก (เพราะ ${M.lab[i]} ไม่เป็นโรค) เหลือ AA : Aa = 1 : 2 → เป็น Aa ได้ ${fs(d[1])}</li>`).join('');
+  return `<b>ถูกต้อง — โอกาสเป็นโรค ${fs(M.risk)}</b>
+    <p style="margin:8px 0 0"><b>ขั้นที่ 1</b> คิดแบบธรรมดา: สมมติว่า ${names} เป็น Aa</p>${cross}
+    <p style="margin:10px 0 0"><b>ขั้นที่ 2</b> คูณโอกาสที่ ${names} เป็น Aa จริง</p><ul>${why}</ul>
+    <p style="margin:6px 0 0;font-weight:700">${fs(core)} × ${unsure.map(([, d]) => fs(d[1])).join(' × ')} = ${fs(M.risk)}</p>`;
+}
+$('checkBtn').addEventListener('click', () => {
+  const M = S.meta[S.pi], msg = $('msg'), missing = S.ans.filter(a => !a).length;
+  if (missing) { msg.className = 'msg bad'; msg.textContent = `ยังเลือกไม่ครบ เหลืออีก ${missing} คน`; return; }
+  let wrong = 0; S.ans.forEach((a, i) => { const ok = a === M.cats[i]; S.mark[i] = ok ? 'good' : 'bad'; if (!ok) wrong++; });
+  if (S.first[S.pi][0] === null) { S.first[S.pi][0] = S.ans.slice(); S.firstOk[S.pi][0] = wrong === 0; }
+  if (!wrong) S.solved = true;
+  draw(); renderList();
+  if (wrong) { msg.className = 'msg bad'; msg.textContent = `ยังไม่ถูก ${wrong} คน (แถบสีแดง) แก้แล้วกดตรวจอีกครั้ง`; header(); return; }
+  msg.className = 'msg ok'; msg.innerHTML = '<b>ถูกต้องทุกคน</b><ul><li>เป็นโรค = aa</li><li>ปกติ แต่มีพ่อ/แม่หรือลูกเป็นโรค = Aa (พาหะ)</li><li>ปกติ และไม่มีข้อมูลยืนยัน = AA หรือ Aa</li></ul>';
+  $('checkBtn').classList.add('hidden'); finishStep();
+});
+function finishStep() {
+  const last = S.step === 1 && S.pi === S.probs.length - 1;
+  $('nextBtn').textContent = last ? 'ดูคะแนน' : S.step === 1 ? 'ข้อต่อไป' : 'คำถามต่อไป';
+  $('nextBtn').classList.remove('hidden'); $('nextBtn').focus(); header();
+}
+$('nextBtn').addEventListener('click', () => {
+  if (S.step === 0) { S.step = 1; S.solved = false; S.sel = null; show(); return; }
+  if (S.pi < S.probs.length - 1) { S.pi++; startProblem(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  finish();
+});
+$('hintBtn').addEventListener('click', () => {
+  const t = $('tip'), open = t.classList.contains('hidden');
+  $('hintBtn').setAttribute('aria-expanded', String(open));
+  if (!open) return t.classList.add('hidden');
+  const [h, items] = HINTS[S.step];
+  t.innerHTML = `<b>💡 ${h}</b><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`; t.classList.remove('hidden');
+});
+
+/* ---------- finish + save ---------- */
+function finish() {
+  S.finished = true;
+  S.result = { raw: C.gradeAttempt(S.probs, S.first) };
+  $('game').classList.add('hidden');
+  submit();
+}
+async function submit() {
+  renderResult('sending');
+  try { const d = await run('submitPractice', S.room, S.no, S.pin, S.attemptId, S.first); Object.assign(S.result, d); renderResult('saved'); }
+  catch (e) { S.result.error = String((e && e.message) || e); renderResult('error'); }
+}
+function renderResult(state) {
+  const r = S.result, box = $('result');
+  box.classList.remove('hidden');
+  let tail = '';
+  if (state === 'sending') tail = '<p class="muted">กำลังบันทึกคะแนน…</p>';
+  if (state === 'saved') tail = `<p>คะแนนที่บันทึก (ดีที่สุด): <b>${esc(r.best)} / ${esc(r.full)}</b>${r.improved ? ' · ทำได้ดีขึ้น!' : ''}</p>`;
+  if (state === 'error') {
+    const auth = r.error.includes('AUTH:');
+    tail = `<div class="banner">บันทึกไม่สำเร็จ: ${esc(r.error.replace('AUTH:', ''))}${auth ? ' · <a href="../submit/">เข้าสู่ระบบอีกครั้ง</a>' : ''}</div>
+            <div class="row" style="justify-content:center"><button type="button" class="btn" id="retrySubmit">ส่งอีกครั้ง</button></div>`;
+  }
+  box.innerHTML = `<h2>ทำครบ ${S.probs.length} ข้อแล้ว</h2><p class="muted">คะแนนรอบนี้ (ถูกตั้งแต่ครั้งแรก)</p>
+    <div class="big">${r.raw} / ${C.MAX}</div>${tail}
+    <div class="row" style="justify-content:center"><button type="button" class="btn ${state === 'error' ? 'ghost' : ''}" id="again">ทำอีกรอบ</button><a class="btn ghost" href="../submit/">กลับหน้างาน</a></div>`;
+  const rs = $('retrySubmit'); if (rs) rs.onclick = submit;
+  $('again').onclick = () => { window.scrollTo({ top: 0 }); start(); };
+}
+
+start();
+}
+</script>
+</body>
+</html>
