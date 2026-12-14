@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แนวข้อสอบกลางภาค 2/2569 · ฉบับฝึกทำ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700&family=Sarabun:wght@400;600&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+/* แนวข้อสอบกลางภาค 2/2569 — เชื่อมระบบส่งงาน (startMidterm / submitMidterm) ข้อสอบและการตรวจอยู่ใน core.js (= MidtermCore.gs) */
+:root{color-scheme:light;--bg:#f6f7f4;--card:#fff;--ink:#14201c;--mute:#5d6b66;--line:#dfe5e1;--deep:#0e3b33;--acc:#ff7a1a;--ok:#1f9d55;--bad:#d7263d;--A:#2fb36d;--T:#e0475b;--C:#2f7de1;--G:#f2b705;--U:#9b5de5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Sarabun,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kanit,Sarabun,sans-serif;line-height:1.15;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.hidden{display:none!important}
+.btn{border:0;background:var(--deep);color:#fff;border-radius:12px;padding:0 20px;min-height:46px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.ghost{background:var(--card);color:var(--deep);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.note{background:#fdece7;color:#8a2a17;border-radius:12px;padding:12px 14px;margin:14px 0}
+.note a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#eaf6f1;padding:16px 0 24px}
+.topline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px}
+.topline a{color:#b9d7cd;border:1px solid #2d5e54;border-radius:10px;padding:6px 12px;text-decoration:none}
+.topline .sp{flex:1}
+header h1{font-size:clamp(28px,5vw,44px);font-weight:700;margin-top:18px}
+header p{margin:8px 0 0;color:#b9d7cd}
+.helix{display:flex;gap:4px;margin-top:16px;flex-wrap:wrap}
+.helix span{width:22px;height:30px;border-radius:5px;display:grid;place-items:center;font:700 13px 'JetBrains Mono',monospace;color:#0e3b33}
+</style>
+<header>
+  <div class="wrap">
+    <div class="topline"><a href="../submit/">← กลับหน้างาน</a><span class="sp"></span><span id="who"></span></div>
+    <h1>แนวข้อสอบกลางภาค 2/2569</h1>
+    <p>ฉบับฝึกทำ · ชีววิทยา ม.4 · สารพันธุกรรม และพันธุศาสตร์ · ปรนัย 25 ข้อ อัตนัย 2 ข้อ · ทำซ้ำได้ ระบบเก็บคะแนนครั้งที่ดีที่สุด</p>
+    <div class="helix" aria-hidden="true">
+      <span style="background:var(--A)">A</span><span style="background:var(--T)">T</span><span style="background:var(--G)">G</span><span style="background:var(--C)">C</span><span style="background:var(--G)">G</span><span style="background:var(--T)">T</span><span style="background:var(--A)">A</span><span style="background:var(--C)">C</span><span style="background:var(--C)">C</span><span style="background:var(--G)">G</span><span style="background:var(--A)">A</span><span style="background:var(--T)">T</span><span style="background:var(--T)">T</span><span style="background:var(--G)">G</span><span style="background:var(--C)">C</span><span style="background:var(--A)">A</span>
+    </div>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.track{flex:1 1 200px;height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.bar b{font-family:Kanit;font-size:18px}
+</style>
+<div class="bar hidden" id="bar"><div class="wrap">
+  <b id="score">0 / 27 คะแนน</b>
+  <div class="track"><i id="prog"></i></div>
+  <span id="done" style="color:var(--mute)">ทำแล้ว 0/27 ข้อ</span>
+</div></div>
+
+<main class="wrap" style="padding:20px 16px 60px">
+  <div id="banner" class="note hidden" role="alert"></div>
+  <div id="loading" style="color:var(--mute);padding:30px 0">กำลังเตรียมแบบฝึก…</div>
+
+<style>
+.ind{margin:30px 0 12px;padding:12px 16px;border-left:5px solid var(--acc);background:var(--card);border-radius:0 10px 10px 0;font-size:15px;color:var(--mute)}
+.ind strong{display:block;color:var(--ink);font-family:Kanit;font-size:17px;font-weight:500}
+.part{font-size:clamp(24px,4vw,32px);margin-top:28px;color:var(--deep)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
+.stim{background:var(--bg);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:16px}
+.q h3{font-family:Sarabun;font-weight:600;font-size:17px;margin-bottom:10px}
+.q h3 em{font-style:normal;color:var(--acc);margin-right:6px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;text-align:left;align-items:flex-start;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt span{font-weight:600;flex:none}
+.opt.right{border-color:var(--ok);background:#e6f5ec}
+.opt.wrong{border-color:var(--bad);background:#fbe7ea}
+.opt:disabled{cursor:default}
+.why{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--bg);display:none}
+.why.on{display:block}
+.rule{color:var(--mute);margin:6px 0 0;font-size:15px}
+</style>
+<div id="exam" class="hidden">
+  <h2 class="part">ตอนที่ 1 ปรนัย</h2>
+  <p class="rule">เลือกคำตอบได้ครั้งเดียวต่อข้อ ระบบจะบอกเฉลยและเหตุผลทันที</p>
+  <div id="mc"></div>
+
+  <h2 class="part" style="margin-top:46px">ตอนที่ 2 อัตนัย</h2>
+  <p class="rule">คะแนนอัตนัยนับจากการตอบครั้งแรก ตอบผิดแล้วลองต่อได้เพื่อฝึก แต่ไม่ได้คะแนนเพิ่ม</p>
+  <div class="ind"><strong>ตัวชี้วัด 2</strong><span id="ind2"></span></div>
+
+<style>
+.vault{background:#0b1f1b;color:#dff3ec;border-radius:18px;padding:22px 18px;border:2px solid #1d4a40;position:relative;overflow:hidden}
+.vault h3{font-size:clamp(22px,3.6vw,30px);color:#ffd27a;padding-right:110px}
+.vault .brief{color:#a9cfc2;margin:6px 0 16px;font-size:16px}
+.lock{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0;flex-wrap:nowrap}
+.end{font:700 16px 'JetBrains Mono',monospace;width:40px;text-align:center;flex:none}
+.endbtn{border:2px dashed #ffd27a;background:transparent;color:#ffd27a;border-radius:8px;min-height:44px}
+.cell{width:clamp(36px,10vw,56px);height:clamp(46px,12vw,64px);border-radius:10px;display:grid;place-items:center;font:700 clamp(20px,5vw,28px) 'JetBrains Mono',monospace;flex:none}
+.m{background:#123a33;border:2px solid #2c6e60}
+.slot{background:#06120f;border:2px solid #3b5a52;color:#fff}
+.slot.sel{border-color:#ffd27a;box-shadow:0 0 0 3px #ffd27a55}
+.slot.bad{border-color:var(--bad);animation:shake .35s}
+.rungs{display:flex;gap:8px;justify-content:center;height:22px}
+.rungs i{width:clamp(36px,10vw,56px);display:flex;justify-content:center;flex:none}
+.rungs i::after{content:'';border-left:2px dotted #4f8577}
+.rungs b{width:40px;flex:none}
+.pad{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.key{width:60px;height:60px;border-radius:14px;border:0;font:700 26px 'JetBrains Mono',monospace;color:#0b1f1b;box-shadow:0 4px 0 #0006}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
+.ctl{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.ctl button{border-radius:10px;padding:10px 18px;min-height:44px;border:1px solid #2c6e60;background:#123a33;color:#dff3ec}
+.ctl .go{background:var(--acc);border-color:var(--acc);color:#1b0d00;font-weight:600}
+.msg{text-align:center;min-height:28px;margin-top:12px;color:#ffd27a}
+.door{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#173d35 0 18px,#14362f 18px 36px);display:grid;place-items:center;transform:translateY(-101%);transition:transform .9s cubic-bezier(.6,0,.2,1);pointer-events:none;padding:16px}
+.door div{background:#0b1f1b;border:2px solid #ffd27a;border-radius:16px;padding:18px 22px;text-align:center}
+.door b{font-family:Kanit;font-size:28px;color:#ffd27a;display:block}
+.vault.open .door{transform:none}
+.tries{position:absolute;top:16px;right:16px;font-size:14px;color:#a9cfc2}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+</style>
+  <div class="vault" id="vault">
+    <span class="tries" id="tries">พยายาม 0 ครั้ง</span>
+    <h3>ข้อ 1 · ภารกิจไขรหัสตู้นิรภัยพันธุกรรม</h3>
+    <p class="brief">ตู้นิรภัยล็อกด้วยสาย mRNA ด้านบน รหัสปลดล็อกคือ <b>DNA สายแม่แบบ</b> ของ mRNA สายนี้ แตะช่องว่างแล้วกดเบสให้ครบ 6 ช่อง แล้วแตะป้ายปลายสายด้านซ้ายเพื่อเลือกว่าเป็น 3′ หรือ 5′</p>
+    <div class="lock" id="mrow"></div>
+    <div class="rungs" id="rungs"></div>
+    <div class="lock" id="drow"></div>
+    <div class="pad" id="pad"></div>
+    <div class="ctl">
+      <button type="button" id="back">ลบ</button>
+      <button type="button" id="clr">ล้างทั้งหมด</button>
+      <button type="button" class="go" id="unlock">ปลดล็อก</button>
+    </div>
+    <div class="msg" id="vmsg" role="status"></div>
+    <div class="door"><div><b>ปลดล็อกสำเร็จ</b><span id="vdone"></span></div></div>
+  </div>
+
+<style>
+.num{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.num input{font:inherit;font-size:18px;width:120px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+</style>
+  <div class="ind"><strong>ตัวชี้วัด 6</strong><span id="ind6"></span></div>
+  <div class="q">
+    <h3><em>2.</em>ผสมสิ่งมีชีวิตที่มีจีโนไทป์ Aa กับ Aa จะมีโอกาสได้ลูกที่มีจีโนไทป์ Aa ร้อยละเท่าใด</h3>
+    <div class="num"><label for="s2">ร้อยละ</label><input id="s2" inputmode="decimal" autocomplete="off"><button type="button" class="btn" id="s2b">ตรวจคำตอบ</button></div>
+    <div class="why" id="s2w"></div>
+  </div>
+
+<style>
+.final{margin-top:40px;background:var(--deep);color:#eaf6f1;border-radius:18px;padding:24px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.final .big{font:700 clamp(40px,8vw,64px) Kanit;color:#ffd27a;line-height:1}
+.final p{margin:0;flex:1 1 240px}
+.final .btn{background:var(--acc);color:#1b0d00}
+.final .btn.ghost{background:transparent;color:#eaf6f1;border-color:#2d5e54}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;width:100%}
+.res div{background:#123a33;border-radius:10px;padding:8px 12px;font-size:14px}
+.res b{display:block;font:600 20px Kanit;color:#fff}
+</style>
+  <div class="final" id="final">
+    <span class="big" id="fscore">0/27</span>
+    <p id="fmsg">ทำให้ครบแล้วกด "ส่งผลคะแนน" ระบบจะบันทึกคะแนนครั้งที่ดีที่สุดให้ ข้อสอบจริงถามหลักการเดียวกันแต่คนละโจทย์ ฝึกให้เข้าใจเหตุผล ไม่ต้องจำคำตอบ</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" id="sendBtn">ส่งผลคะแนน</button></div>
+    <div class="res hidden" id="res"></div>
+  </div>
+</div>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:20}
+.dlg div{background:var(--card);border-radius:16px;padding:22px;max-width:420px}
+.dlg h3{margin-bottom:8px}
+</style>
+<div class="dlg hidden" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div>
+  <h3 id="dlgT"></h3><p id="dlgP" style="margin:0 0 16px"></p>
+  <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn ghost" id="dlgNo">กลับไปทำต่อ</button><button type="button" class="btn" id="dlgOk">ส่งผล</button></div>
+</div></div>
+
+<script src="../config.js"></script>
+<script src="core.js"></script>
+<script>
+{
+const C = MidtermCore, Q = C.MC, L = C.L, $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const raw = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
+const S = { room: raw('room'), no: raw('no'), pin: raw('pin'), name: raw('name'), task: new URLSearchParams(location.search).get('task'),
+  attemptId: null, full: 0, best: null, mc: Array(Q.length).fill(null), vFirst: null, vSolved: false, tries: 0, nFirst: null, nLast: null, sent: false };
+window.__midterm = { S };
+const DRAFT = () => `midterm-draft:${S.task}:${S.room}:${S.no}`;
+const save = () => ls.set(DRAFT(), { attemptId: S.attemptId, full: S.full, best: S.best, mc: S.mc, vFirst: S.vFirst, vSolved: S.vSolved, tries: S.tries, nFirst: S.nFirst, nLast: S.nLast });
+
+async function run(action, ...args) {
+  let res;
+  try { res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, args }) }); }
+  catch (e) { throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'); }
+  const out = await res.json().catch(() => null);
+  if (!out) throw new Error('เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ');
+  if (!out.ok) throw new Error(out.error);
+  return out.data;
+}
+function banner(msg) {
+  const m = String(msg), auth = m.includes('AUTH:');
+  $('banner').innerHTML = esc(m.replace('AUTH:', '')) + (auth ? ' · <a href="../submit/">เข้าสู่ระบบอีกครั้ง</a>' : '');
+  $('banner').classList.remove('hidden');
+}
+
+/* ---------- multiple choice ---------- */
+$('ind2').textContent = C.IND[2]; $('ind6').textContent = C.IND[6];
+let last = 0, html = '';
+Q.forEach((q, k) => {
+  if (q[0] !== last) { html += `<div class="ind"><strong>ตัวชี้วัด ${q[0]}</strong>${esc(C.IND[q[0]])}</div>`; last = q[0]; }
+  html += `<div class="q" id="q${k}">${q[5] ? `<div class="stim">${esc(q[5])}</div>` : ''}<h3><em>${k + 1}.</em>${esc(q[1])}</h3><div class="opts">${q[2].map((o, j) => `<button type="button" class="opt" data-q="${k}" data-o="${j}"><span>${L[j]}.</span>${esc(o)}</button>`).join('')}</div><div class="why"></div></div>`;
+});
+$('mc').innerHTML = html;
+function paintMC(k) {
+  const q = Q[k], pick = S.mc[k], box = $('q' + k), has = pick !== null;
+  box.querySelectorAll('.opt').forEach((b, j) => { b.disabled = has || S.sent; b.classList.toggle('right', has && j === q[3]); b.classList.toggle('wrong', has && pick === j && j !== q[3]); });
+  const w = box.querySelector('.why');
+  w.classList.toggle('on', has);
+  w.innerHTML = has ? `<b style="color:${pick === q[3] ? 'var(--ok)' : 'var(--bad)'}">${pick === q[3] ? 'ถูกต้อง' : 'ยังไม่ถูก เฉลย ' + L[q[3]] + '.'}</b> ${esc(q[4])}` : '';
+}
+$('mc').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || b.disabled) return; S.mc[+b.dataset.q] = +b.dataset.o; paintMC(+b.dataset.q); save(); tally(); });
+
+/* ---------- vault game ---------- */
+const M = C.VAULT.mrna.split(''), ANS = C.VAULT.seq.split('');
+let slots = Array(6).fill(''), sel = 0, endL = '';
+const disp = e => e === "3'" ? '3′' : e === "5'" ? '5′' : '?';
+$('vdone').innerHTML = `DNA แม่แบบคือ 3′-${C.VAULT.seq}-5′<br>เบสคู่สม และวางสวนทิศกับ mRNA`;
+$('mrow').innerHTML = `<span class="end">5′</span>${M.map(b => `<span class="cell m" style="color:var(--${b})">${b}</span>`).join('')}<span class="end">3′</span>`;
+$('rungs').innerHTML = '<b></b>' + M.map(() => '<i></i>').join('') + '<b></b>';
+$('pad').innerHTML = ['A', 'T', 'C', 'G', 'U'].map(b => `<button type="button" class="key" data-b="${b}" style="background:var(--${b})" aria-label="เบส ${b}">${b}</button>`).join('');
+const locked = () => S.vSolved || S.sent;
+function drawD(bad = []) {
+  $('drow').innerHTML = `<button type="button" class="end endbtn" id="endL" aria-label="เลือกปลายสายด้านซ้าย">${disp(endL)}</button>${slots.map((b, i) => `<button type="button" class="cell slot${i === sel && !locked() ? ' sel' : ''}${bad.includes(i) ? ' bad' : ''}" data-i="${i}" aria-label="ช่องที่ ${i + 1}" style="color:${b ? 'var(--' + b + ')' : '#fff'}">${b || '·'}</button>`).join('')}<span class="end">${endL ? disp(endL === "3'" ? "5'" : "3'") : '?'}</span>`;
+  $('tries').textContent = `พยายาม ${S.tries} ครั้ง`;
+  $('vault').classList.toggle('open', S.vSolved);
+}
+$('drow').addEventListener('click', e => { if (locked()) return; const s = e.target.closest('.slot'); if (s) { sel = +s.dataset.i; drawD(); return; } if (e.target.closest('#endL')) { endL = endL === "3'" ? "5'" : "3'"; drawD(); } });
+$('pad').addEventListener('click', e => { const k = e.target.closest('.key'); if (!k || locked()) return; slots[sel] = k.dataset.b; sel = Math.min(5, sel + 1); $('vmsg').textContent = ''; drawD(); });
+$('back').onclick = () => { if (locked()) return; if (!slots[sel] && sel > 0) sel--; slots[sel] = ''; drawD(); };
+$('clr').onclick = () => { if (locked()) return; slots = Array(6).fill(''); sel = 0; endL = ''; $('vmsg').textContent = ''; drawD(); };
+$('unlock').onclick = () => {
+  if (locked()) return;
+  if (slots.includes('')) { $('vmsg').textContent = 'ใส่เบสให้ครบทั้ง 6 ช่องก่อน'; return; }
+  if (!endL) { $('vmsg').textContent = 'อย่าลืมเลือกปลายสายด้านซ้าย (แตะที่ ?)'; return; }
+  const attempt = { seq: slots.join(''), end: endL };
+  S.tries++; if (!S.vFirst) S.vFirst = attempt;
+  if (C.vaultOk(attempt)) { S.vSolved = true; $('vmsg').textContent = C.vaultOk(S.vFirst) ? '' : 'ปลดล็อกได้แล้ว (คะแนนนับจากครั้งแรก)'; save(); drawD(); tally(); return; }
+  const bad = slots.map((b, i) => b !== ANS[i] ? i : -1).filter(i => i >= 0);
+  save(); drawD(bad); tally();
+  $('vmsg').textContent = slots.includes('U') ? 'ล็อกไม่เปิด · DNA ไม่มีเบส U ใช้ T แทน' : bad.length ? `ล็อกไม่เปิด · มีเบสที่ไม่ใช่คู่สม ${bad.length} ช่อง (A คู่ T, G คู่ C)` : 'เบสถูกหมดแล้ว แต่ทิศผิด · สายแม่แบบต้องวางสวนทิศกับ mRNA';
+};
+
+/* ---------- numeric ---------- */
+function paintNum() {
+  const w = $('s2w'), v = S.nLast;
+  $('s2').disabled = $('s2b').disabled = S.sent || C.numOk(S.nLast);
+  if (v === null) { w.classList.remove('on'); return; }
+  w.classList.add('on'); const ok = C.numOk(v);
+  w.innerHTML = `<b style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${ok ? 'ถูกต้อง' : 'ยังไม่ถูก ลองใหม่ได้ (คะแนนนับจากครั้งแรก)'}</b> ${ok ? 'Aa × Aa ได้ AA : Aa : aa = 1 : 2 : 1 จึงได้ Aa = 2/4 = ร้อยละ 50' : 'ลองเขียนตารางพันเนตต์ของ Aa × Aa แล้วนับช่องที่เป็น Aa'}`;
+}
+$('s2b').onclick = () => { const v = $('s2').value.trim(); if (C.normNum(v) === null) { $('s2').focus(); return; } if (S.nFirst === null) S.nFirst = v; S.nLast = v; paintNum(); save(); tally(); };
+$('s2').addEventListener('keydown', e => { if (e.key === 'Enter') $('s2b').click(); });
+
+/* ---------- score & submit ---------- */
+const payload = () => ({ mc: S.mc, vault: S.vFirst, num: S.nFirst });
+function tally() {
+  const g = C.grade(payload());
+  const done = S.mc.filter(x => x !== null).length + (S.vFirst ? 1 : 0) + (S.nFirst !== null ? 1 : 0);
+  $('score').textContent = `${g.raw} / ${C.MAX} คะแนน`; $('done').textContent = `ทำแล้ว ${done}/${C.MAX} ข้อ`; $('prog').style.width = (done / C.MAX * 100) + '%';
+  $('fscore').textContent = `${g.raw}/${C.MAX}`;
+  return { g, done };
+}
+let dlgOk = null;
+function dialog(t, p, ok, okLabel) { $('dlgT').textContent = t; $('dlgP').textContent = p; $('dlgOk').textContent = okLabel || 'ส่งผล'; $('dlgOk').classList.toggle('hidden', !ok); dlgOk = ok; $('dlg').classList.remove('hidden'); $(ok ? 'dlgOk' : 'dlgNo').focus(); }
+$('dlgOk').onclick = () => { $('dlg').classList.add('hidden'); if (dlgOk) dlgOk(); };
+$('dlgNo').onclick = () => $('dlg').classList.add('hidden');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('dlg').classList.add('hidden'); });
+$('sendBtn').onclick = () => {
+  if (S.sent) return startNew();
+  const { done } = tally(), left = C.MAX - done;
+  dialog('ส่งผลคะแนน?', left ? `ยังเหลืออีก ${left} ข้อที่ยังไม่ได้ทำ ข้อที่ไม่ได้ทำจะได้ 0 คะแนน ส่งเลยหรือไม่?` : 'ทำครบทุกข้อแล้ว ระบบจะเก็บคะแนนครั้งที่ดีที่สุดไว้ให้', submit);
+};
+async function submit() {
+  const b = $('sendBtn'); b.disabled = true; b.textContent = 'กำลังส่ง…';
+  try {
+    const d = await run('submitMidterm', S.room, S.no, S.pin, S.attemptId, payload());
+    S.sent = true; ls.del(DRAFT());
+    $('fmsg').innerHTML = `ส่งผลแล้ว · รอบนี้ได้ <b>${esc(d.raw)}/${C.MAX}</b> = ${esc(d.score)} คะแนน · คะแนนที่บันทึก (ดีที่สุด) <b>${esc(d.best)} / ${esc(d.full)}</b>${d.improved ? '' : ' · รอบนี้ไม่ได้มากกว่าครั้งก่อน'}`;
+    const g = C.grade(payload());
+    $('res').innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<div>ตัวชี้วัด ${i}<b>${g.byInd[i][0]}/${g.byInd[i][1]}</b></div>`).join('');
+    $('res').classList.remove('hidden');
+    b.textContent = 'ทำอีกรอบ'; repaint();
+  } catch (e) {
+    banner('ส่งผลไม่สำเร็จ: ' + e.message + ' · คำตอบยังเก็บไว้ในเครื่องนี้ กด "ส่งผลคะแนน" อีกครั้งได้');
+    b.textContent = 'ส่งผลคะแนน'; window.scrollTo({ top: 0 });
+  } finally { b.disabled = false; }
+}
+function repaint() { Q.forEach((_, k) => paintMC(k)); if (S.vSolved) { slots = [...ANS]; endL = "3'"; } drawD(); paintNum(); tally(); }
+
+/* ---------- start ---------- */
+async function startNew() {
+  $('banner').classList.add('hidden'); $('exam').classList.add('hidden'); $('loading').classList.remove('hidden');
+  try {
+    const d = await run('startMidterm', S.room, S.no, S.pin, S.task);
+    if (!d || d.version !== C.VERSION) throw new Error('งานนี้ไม่ใช่แนวข้อสอบกลางภาค กรุณาเปิดจากหน้าส่งงาน');
+    Object.assign(S, { attemptId: d.attemptId, full: d.full, best: d.best, mc: Array(Q.length).fill(null), vFirst: null, vSolved: false, tries: 0, nFirst: null, nLast: null, sent: false });
+    slots = Array(6).fill(''); sel = 0; endL = ''; $('s2').value = ''; $('vmsg').textContent = '';
+    $('fmsg').textContent = 'ทำให้ครบแล้วกด "ส่งผลคะแนน" ระบบจะบันทึกคะแนนครั้งที่ดีที่สุดให้' + (d.best != null && d.best !== '' ? ` · คะแนนที่บันทึกไว้ตอนนี้ ${d.best}/${d.full}` : '');
+    $('res').classList.add('hidden'); $('sendBtn').textContent = 'ส่งผลคะแนน';
+    save(); show(); window.scrollTo({ top: 0 });
+  } catch (e) { $('loading').classList.add('hidden'); banner(e.message); }
+}
+function show() { $('loading').classList.add('hidden'); $('exam').classList.remove('hidden'); $('bar').classList.remove('hidden'); repaint(); }
+
+if (!(S.room && S.no && S.pin)) location.replace('../submit/');
+else {
+  $('who').textContent = `${S.name || ''} · ม.${String(S.room).replace('-', '/')} เลขที่ ${S.no}`;
+  if (!S.task) { $('loading').classList.add('hidden'); banner('ไม่พบรหัสงาน กรุณาเปิดจากหน้าส่งงาน'); }
+  else {
+    const d = ls.get(DRAFT());
+    if (d && d.attemptId && Array.isArray(d.mc) && d.mc.length === Q.length) { Object.assign(S, d); if (S.nLast !== null) $('s2').value = S.nLast; show(); }
+    else startNew();
+  }
+}
+}
+</script>
+</body>
+</html>
