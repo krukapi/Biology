@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบบวินิจฉัย · ผสมลักษณะเดียว</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, kind diagnostic (not an exam) for ม.4; teacher side reads like a clinic report
+   IDEA: the 4 rungs of solving a monohybrid problem — symbols → genotype/phenotype → gametes → cross; find the lowest broken rung
+   PICTURE: a 4-rung ladder of skill bars, coloured by level, with the "root cause" rung marked
+   COLOUR and TYPE: white paper, deep teal ink, one coral accent for problems; IBM Plex Sans Thai, A+ for projector
+   LAYOUT: welcome → one question per screen with progress → student report → teacher dashboard */
+:root{color-scheme:light;--bg:#f3f6f6;--paper:#fff;--ink:#16302f;--muted:#5b6f6e;--line:#d8e3e2;--brand:#17696a;--brand-soft:#e1f0ef;--hi:#d9573b;--hi-soft:#fdece7;--good:#1e7a46;--good-soft:#e3f4ea;--mid:#b07a10;--mid-soft:#fbf1dc;--low:#c0392b;--low-soft:#fbe5e2;--help:#7a3fb0;--help-soft:#f1e8fa}
+*{box-sizing:border-box;min-width:0}
+html{font-size:16px}html.big{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 'IBM Plex Sans Thai',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.hidden{display:none!important}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);margin:14px 0}
+.btn{min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:600;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ghost{background:var(--paper);color:var(--brand);border:1px solid var(--line)}
+.btn.warn{background:var(--hi)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+h1,h2,h3{line-height:1.3;margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ink);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:58px;flex-wrap:wrap}
+.top b{font-size:1.05rem}
+.top .sp{flex:1}
+.top button{background:transparent;color:#d8ecea;border:1px solid #36504e;border-radius:10px;min-height:38px;padding:0 12px;font-size:.9rem}
+.top button[aria-pressed=true]{background:#2c4a48;color:#fff}
+</style>
+<header class="top"><div class="wrap">
+  <b>🧬 วินิจฉัยความเข้าใจ: การผสมลักษณะเดียว</b><span class="sp"></span>
+  <button type="button" id="bigBtn" aria-pressed="false" title="ขยายตัวอักษรสำหรับฉายโปรเจกเตอร์">A+ ตัวใหญ่</button>
+  <a href="../submit/" id="backLink" style="color:#d8ecea;border:1px solid #36504e;border-radius:10px;min-height:38px;padding:0 12px;font-size:.9rem;display:inline-flex;align-items:center;text-decoration:none">← กลับหน้างาน</a>
+</div></header>
+
+<main class="wrap">
+
+<!-- ===== welcome ===== -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center}
+.hero h1{font-size:clamp(28px,4.5vw,42px);line-height:1.15;text-wrap:balance}
+.ladder{display:flex;flex-direction:column-reverse;gap:8px}
+.rung{display:flex;align-items:center;gap:10px;background:var(--brand-soft);border-radius:12px;padding:10px 14px;font-weight:600}
+.rung i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none}
+.form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--muted)}
+.form input,.form select{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:1rem;color:var(--ink);background:#fff}
+.rules{margin:10px 0 0;padding-left:20px}
+.hist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.hist button{display:flex;justify-content:space-between;gap:10px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--ink)}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form label:first-child{grid-column:1/-1}}
+</style>
+<section id="v-home">
+  <div class="card hero">
+    <div>
+      <h1>การผสมลักษณะเดียว ติดตรงขั้นไหน?</h1>
+      <p class="muted">แบบฝึกนี้ไม่ใช่ข้อสอบเก็บคะแนน แต่ช่วยหาว่าเราเข้าใจแต่ละขั้นของการแก้โจทย์มากแค่ไหน มี 12 ข้อ + คำถามความมั่นใจ 1 ข้อ ใช้เวลาประมาณ 15–20 นาที</p>
+    </div>
+    <div class="ladder" aria-label="4 ทักษะที่วินิจฉัย">
+      <div class="rung"><i>1</i>อ่านโจทย์และกำหนดแอลลีล</div>
+      <div class="rung"><i>2</i>จีโนไทป์และฟีโนไทป์</div>
+      <div class="rung"><i>3</i>การสร้างเซลล์สืบพันธุ์</div>
+      <div class="rung"><i>4</i>การผสมและคำนวณอัตราส่วน</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>ก่อนเริ่มทำ</h2>
+    <ul class="rules">
+      <li>ไม่จำกัดเวลา ทำตามความเข้าใจของตัวเอง ไม่ต้องเดา ถ้าไม่รู้จริง ๆ ข้ามไปก่อนได้</li>
+      <li>ระบบจะไม่บอกเฉลยระหว่างทำ ผลวินิจฉัยจะแสดงหลังกดส่งคำตอบ</li>
+      <li>มีหลายรูปแบบ: เลือกตอบ จับคู่ เลือกได้หลายข้อ เรียงขั้นตอน และเติมตารางพันเนตต์ ทุกข้อตอบด้วยการแตะ</li>
+    </ul>
+    <p id="who" style="margin:14px 0 0;font-weight:600"></p>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" id="startBtn" disabled>เริ่มทำแบบวินิจฉัย</button><span class="muted" id="draftNote"></span></div>
+    <div id="banner" class="mis hidden" role="alert" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- ===== quiz ===== -->
+<style>
+.prog{display:flex;align-items:center;gap:12px;margin-top:16px}
+.prog .track{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog .fill{height:100%;background:var(--brand);border-radius:99px;transition:width .3s}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.jump button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--muted);font-weight:600;font-size:.85rem}
+.jump button.done{background:var(--brand-soft);color:var(--brand);border-color:transparent}
+.jump button.cur{outline:3px solid var(--brand);outline-offset:1px;color:var(--ink)}
+.qtag{display:inline-block;font-size:.8rem;font-weight:600;color:var(--brand);background:var(--brand-soft);border-radius:99px;padding:2px 10px;margin-bottom:8px}
+.stem{font-size:1.05rem;margin:0 0 6px}
+.stem b{color:var(--brand)}
+.part{margin-top:16px}
+.part>p{font-weight:600;margin:0 0 8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.opt{text-align:left;min-height:50px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:1rem}
+.opt:hover{background:var(--bg)}
+.opt[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);font-weight:600}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{min-width:64px;min-height:54px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-size:1.3rem;font-weight:700;color:var(--ink);padding:0 12px}
+.tile[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.slots{display:flex;gap:8px;margin-bottom:10px}
+.slot{width:64px;height:64px;border-radius:14px;border:2px dashed var(--brand);background:var(--brand-soft);font-size:1.6rem;font-weight:700;color:var(--ink)}
+.match{display:flex;flex-direction:column;gap:10px}
+.mrow{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center}
+.mrow .lbl{font-size:1.2rem;font-weight:700;text-align:center;background:var(--bg);border-radius:10px;padding:8px}
+.mrow .opts{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.seq{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;min-height:20px}
+.seq div{background:var(--brand-soft);border-radius:10px;padding:8px 12px;font-weight:600}
+.seq div i{font-style:normal;color:var(--brand);margin-right:8px}
+.pun{display:grid;grid-template-columns:56px repeat(2,minmax(0,110px));gap:6px;align-items:center}
+.pun .h{text-align:center;font-weight:700;color:var(--muted);font-size:1.1rem}
+.pun button{height:56px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-size:1.25rem;font-weight:700;color:var(--ink)}
+.pun button.set{border-color:var(--brand);background:var(--brand-soft)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.dlg{position:fixed;inset:0;background:rgba(10,25,25,.45);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg .card{max-width:440px;width:100%}
+@media(max-width:520px){.mrow{grid-template-columns:minmax(0,1fr)}.mrow .lbl{text-align:left}}
+</style>
+<section id="v-quiz" class="hidden">
+  <div class="prog"><b id="qCount"></b><div class="track"><div class="fill" id="qFill"></div></div><span class="muted" id="qDone"></span></div>
+  <div class="jump" id="jump" aria-label="ไปยังข้อ"></div>
+  <article class="card" id="qCard" aria-live="polite"></article>
+  <div class="nav"><button class="btn ghost" type="button" id="prevBtn">← ข้อก่อนหน้า</button><div class="row"><button class="btn ghost" type="button" id="submitEarly">ส่งคำตอบ</button><button class="btn" type="button" id="nextBtn">ข้อถัดไป →</button></div></div>
+</section>
+<div class="dlg hidden" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><h3 id="dlgT"></h3><p id="dlgP" class="muted"></p><div class="row"><button class="btn" type="button" id="dlgOk">ยืนยัน</button><button class="btn ghost" type="button" id="dlgNo">ยกเลิก</button></div></div></div>
+
+<!-- ===== student report ===== -->
+<style>
+.rhead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.big{font-size:clamp(40px,7vw,60px);font-weight:700;line-height:1;color:var(--brand)}
+.badge{display:inline-block;border-radius:99px;padding:6px 14px;font-weight:700}
+.l-good{background:var(--good-soft);color:var(--good)}.l-mid{background:var(--mid-soft);color:var(--mid)}.l-low{background:var(--low-soft);color:var(--low)}.l-help{background:var(--help-soft);color:var(--help)}
+.bars{display:flex;flex-direction:column-reverse;gap:10px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 72px;gap:10px;align-items:center}
+.bar .t{height:22px;border-radius:99px;background:var(--bg);overflow:hidden;position:relative}
+.bar .t span{display:block;height:100%;border-radius:99px}
+.bar .v{text-align:right;font-weight:700;white-space:nowrap}
+.bar.root .n::after{content:" ← เริ่มแก้ตรงนี้";color:var(--hi);font-weight:700;font-size:.85rem}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.box{border-radius:14px;padding:14px 16px}
+.box ul{margin:6px 0 0;padding-left:20px}
+.mis{border-left:4px solid var(--hi);background:var(--hi-soft);border-radius:10px;padding:10px 14px;margin-top:8px}
+.items{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.items span{min-width:40px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:.85rem;padding:0 6px}
+@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 64px}.bar .t{grid-column:1/-1;grid-row:2}}
+</style>
+<section id="v-report" class="hidden"></section>
+
+<!-- ===== teacher ===== -->
+<style>
+.gate{max-width:420px;margin:30px auto}
+.gate input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:1rem;margin:8px 0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{background:var(--bg);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:clamp(22px,3.5vw,30px);line-height:1.2}
+.kpi span{font-size:.85rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.8rem;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover{background:var(--bg)}
+.scroll{overflow-x:auto}
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tbar select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff}
+textarea.csv{width:100%;min-height:140px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:8px}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted);font-size:.8rem}}
+</style>
+<section id="v-teacher" class="hidden"></section>
+
+</main>
+
+<script src="../config.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
