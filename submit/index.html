@@ -572,29 +572,18 @@ function renderGems() {
 }
 let CELEB_Q = [], CELEB_ON = false;
 function celebrate(head, sub) { CELEB_Q.push([head, sub]); if (!CELEB_ON) nextCelebrate(); }
-const CELEB_MOTION = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 function nextCelebrate() {
   const c = CELEB_Q.shift(); if (!c) { CELEB_ON = false; return; }
   CELEB_ON = true;
   const d = document.createElement('div'); d.className = 'celeb'; d.setAttribute('role', 'status');
   d.innerHTML = `<div class="celeb-card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.2 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg><b></b><span></span><small>แตะเพื่อปิด</small></div>`;
   d.querySelector('b').textContent = c[0]; d.querySelector('span').textContent = c[1];
-  let done = false, t;
+  let done = false;
   const close = () => { if (done) return; done = true; clearTimeout(t); d.classList.add('out'); setTimeout(() => { d.remove(); nextCelebrate(); }, 350); };
-  const showCard = ms => { clearTimeout(t); d.classList.add('card-on'); t = setTimeout(close, ms); };
+  const t = setTimeout(close, 3000);
   d.onclick = close;
-  if (CELEB_MOTION) {                                   // คลิปฮีโร่กระโดดเข้าฉาก แล้วขึ้นป้ายตอนท้ายคลิป
-    const v = document.createElement('video');
-    v.className = 'celeb-vid'; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
-    v.src = matchMedia('(orientation: portrait)').matches ? 'levelup-tall.mp4' : 'levelup-wide.mp4';
-    v.setAttribute('aria-hidden', 'true');
-    d.prepend(v); d.classList.add('has-vid');
-    v.addEventListener('timeupdate', () => { if (v.currentTime > 2.3 && !d.classList.contains('card-on')) showCard(2600); });
-    v.addEventListener('error', () => showCard(2600));
-    v.play().catch(() => showCard(2600));
-    t = setTimeout(() => showCard(2600), 6000);         // เน็ตช้า โหลดคลิปไม่ทัน ก็ยังขึ้นป้าย
-  } else showCard(2600);
   document.body.appendChild(d);
+  requestAnimationFrame(() => d.classList.add('card-on'));
 }
 function renderTasks() {
   const pending = state.tasks.filter(t => !t.submitted);
