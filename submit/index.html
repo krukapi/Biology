@@ -233,10 +233,14 @@
       <span id="annBtnText">ประกาศจากครู</span><b id="annBtnCount"></b>
     </button>
     <section class="hero" aria-labelledby="heroTitle">
-      <div class="crest" aria-hidden="true"><svg viewBox="0 0 64 72"><path d="M32 3 59 13v20c0 18-12 30-27 36C17 63 5 51 5 33V13z"/></svg><span id="heroLv">0</span></div>
+      <div class="avatar" id="avatar"></div>
       <div class="hero-main">
         <small>เกรด <span id="heroLvTxt">0</span></small>
         <h2 id="heroTitle">ผู้เริ่มดำน้ำ</h2>
+        <div class="sex" role="group" aria-label="เลือกตัวละคร">
+          <button type="button" id="sexM" onclick="setSex('m')" aria-pressed="true">ชาย</button>
+          <button type="button" id="sexF" onclick="setSex('f')" aria-pressed="false">หญิง</button>
+        </div>
       </div>
       <div class="exp">
         <div class="exp-top"><span>EXP (คะแนนรวม)</span><b><span id="scoreVal">–</span><small id="scoreFull"></small></b></div>
@@ -293,6 +297,7 @@
 <div id="loading">กำลังโหลด…</div>
 
 <script src="../config.js"></script>
+<script src="avatar.js"></script>
 <script>
 
 const MAX_MB = 20;
@@ -543,7 +548,7 @@ function renderScore(s) {
   const i = GRADES.findIndex(g => pct >= g[0]), g = GRADES[i], next = GRADES[i - 1];
   $('scoreVal').textContent = has ? s.total : '–';
   $('scoreFull').textContent = ' / ' + full;
-  $('heroLv').textContent = g[1]; $('heroLv').classList.toggle('half', g[1] % 1 !== 0);
+  state.grade = g[1]; drawAvatar();
   $('heroLvTxt').textContent = g[1];
   $('heroTitle').textContent = g[2];
   $('expFill').style.width = pct + '%';
@@ -552,9 +557,18 @@ function renderScore(s) {
     : !next ? 'เกรดสูงสุดแล้ว สุดยอด!' : `อีก ${round1(next[0] * full / 100 - pts)} คะแนน ขึ้นเกรด ${next[1]} ${next[2]}`;
   if (has && state.student) {
     const k = `gr:${state.room}:${state.student.no}`, prev = load(k);
-    if (prev !== null && g[1] > Number(prev)) celebrate('เลเวลอัป!', `เกรด ${g[1]} ${g[2]}`);
+    if (prev !== null && g[1] > Number(prev)) celebrate('เลเวลอัป!', `เกรด ${g[1]} ${g[2]}`, g[1]);
     store(k, String(g[1]));
   }
+}
+const sexKey = () => `sex:${state.room}:${state.student && state.student.no}`;
+function getSex() { return load(sexKey()) === 'f' ? 'f' : 'm'; }
+function setSex(x) { store(sexKey(), x); drawAvatar(); }
+function drawAvatar() {
+  const g = state.grade ?? 0, sx = getSex(), el = $('avatar');
+  el.innerHTML = avatarSVG(g, sx, `ตัวละครเกรด ${g}`) + (g >= 4 ? '<i></i><i></i><i></i>' : '');
+  el.classList.toggle('legend', g >= 4);
+  $('sexM').setAttribute('aria-pressed', sx === 'm'); $('sexF').setAttribute('aria-pressed', sx === 'f');
 }
 function renderGems() {
   const t = state.tasks || [];
@@ -572,13 +586,14 @@ function renderGems() {
   store(k, now.join(','));
 }
 let CELEB_Q = [], CELEB_ON = false;
-function celebrate(head, sub) { CELEB_Q.push([head, sub]); if (!CELEB_ON) nextCelebrate(); }
+function celebrate(head, sub, grade) { CELEB_Q.push([head, sub, grade]); if (!CELEB_ON) nextCelebrate(); }
 function nextCelebrate() {
   const c = CELEB_Q.shift(); if (!c) { CELEB_ON = false; return; }
   CELEB_ON = true;
   const d = document.createElement('div'); d.className = 'celeb'; d.setAttribute('role', 'status');
   d.innerHTML = `<div class="celeb-card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.2 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg><b></b><span></span><small>แตะเพื่อปิด</small></div>`;
   d.querySelector('b').textContent = c[0]; d.querySelector('span').textContent = c[1];
+  if (c[2] != null) d.querySelector('svg').outerHTML = `<div class="avatar big${c[2] >= 4 ? ' legend' : ''}">${avatarSVG(c[2], getSex(), 'ตัวละครใหม่')}${c[2] >= 4 ? '<i></i><i></i><i></i>' : ''}</div>`;
   let done = false;
   const close = () => { if (done) return; done = true; clearTimeout(t); d.classList.add('out'); setTimeout(() => { d.remove(); nextCelebrate(); }, 350); };
   const t = setTimeout(close, 3000);
