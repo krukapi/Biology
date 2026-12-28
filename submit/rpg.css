@@ -1,0 +1,155 @@
+/* ===== ธีมแฟนตาซีใต้สมุทร (หน้าส่งงาน) =====
+   ลบบรรทัด <link rel="stylesheet" href="rpg.css"> ใน index.html เพื่อกลับเป็นธีมเดิม
+   abyss #0e1f3d พื้น · panel #17305a การ์ด · gold #f2b33d EXP/ปุ่ม
+   teal #1fa6a0 สำเร็จ · coral #f06a5a ต้องแก้ · amethyst #7b5cd6 มหากาพย์/บอส · sky #2e7fd0 หายาก */
+:root{
+  --bg:#0e1f3d; --card:#17305a; --ink:#eaf2fb; --muted:#a9c1de; --line:#2e5085;
+  --brand:#f2b33d; --brand-dark:#f6c868; --brand-soft:#23406f;
+  --red:#f7a79d; --red-soft:#3d2440; --orange:#f6c868; --orange-soft:#3a3320;
+  --gold:#f2b33d; --gold-ink:#2e1e00; --teal:#1fa6a0; --teal-l:#7fe0d8; --coral:#f06a5a;
+  --ame:#7b5cd6; --ame-l:#c3b3f5; --sky:#2e7fd0; --sky-l:#9ccbf4; --panel2:#1e3b6b;
+}
+body{font-family:'Itim','IBM Plex Sans Thai',system-ui,sans-serif;background:var(--bg) radial-gradient(1200px 500px at 50% -10%,#1a3a6b 0,transparent 70%) no-repeat;color:var(--ink);font-size:17px}
+h1,h2,.hero h2{font-family:'Chonburi','Itim',serif;font-weight:400}
+.desc,.ann-body,.s-a,.q textarea{font-family:'IBM Plex Sans Thai',system-ui,sans-serif}
+.desc{color:#d4e2f2}
+
+/* หัวเว็บ */
+header{background:#0a1730 url(../depth.svg) no-repeat right -120px center/auto 150% !important;border-bottom:3px solid var(--gold) !important}
+header h1{font-size:25px;color:var(--gold)}
+header .home{color:var(--muted) !important}
+
+/* เลือกห้อง/ชื่อ/PIN */
+.tile,.row{background:var(--card);border:2px solid var(--line);color:var(--ink)}
+.tile{color:var(--gold);font-family:'Chonburi',serif;font-weight:400}
+.tile:hover,.row:hover{border-color:var(--gold);box-shadow:none}
+.no{background:var(--gold);color:var(--gold-ink)}
+input[type=search],.pin{background:#0a1730;border:2px solid var(--line);color:var(--ink)}
+.pin:focus{outline:2px solid var(--gold)}
+.link{color:var(--gold)}
+.link.light{color:var(--muted)}
+.muted,.due,.card-top{color:var(--muted)}
+
+/* การ์ดตัวละคร */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;background:var(--card);border:3px solid var(--gold);border-radius:22px;padding:16px;margin-bottom:14px}
+.crest{position:relative;width:58px;height:66px;display:grid;place-items:center}
+.crest svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--gold);stroke:#fff3d0;stroke-width:3}
+.crest span{position:relative;font-family:'Chonburi',serif;font-size:24px;color:var(--gold-ink);margin-top:-2px}
+.hero-main small{display:block;font-size:14px;color:var(--muted)}
+.hero h2{margin:0;font-size:21px;color:var(--gold);line-height:1.3}
+.exp{grid-column:1/-1;margin-top:10px}
+.exp-top{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--muted)}
+.exp-top b{font-family:'Chonburi',serif;font-weight:400;font-size:24px;color:var(--gold)}
+.exp-top small{font-family:'Itim',sans-serif;font-size:15px;color:var(--muted)}
+.exp-bar{height:16px;border-radius:10px;background:#0a1730;border:2px solid var(--gold);overflow:hidden;margin-top:4px}
+.exp-bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,#f2b33d 0 10px,#f6c868 10px 20px);border-radius:8px 0 0 8px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.exp-note{font-size:14px;color:var(--muted);margin-top:5px}
+.gems{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.gem{background:#0f2548;border:2px solid var(--line);border-radius:14px;text-align:center;padding:8px 4px}
+.gem b{display:block;font-family:'Chonburi',serif;font-weight:400;font-size:22px;line-height:1.3}
+.gem span{font-size:13px;color:var(--muted)}
+.g-pass b{color:var(--teal-l)} .g-wait b{color:var(--sky-l)} .g-fail b{color:var(--coral)}
+
+/* แท็บ */
+.tabs{background:#0a1730;border:2px solid var(--line)}
+.tab{color:var(--muted);font-family:inherit}
+.tab.on{background:var(--gold);color:var(--gold-ink);box-shadow:none}
+.tab .dot{background:var(--coral);color:#2b0d08}
+
+/* การ์ดเควส: สีขอบซ้ายตามความหายาก (ตามคะแนนเต็มของงาน) */
+.card{background:var(--card);border:2px solid var(--line);border-left-width:6px;box-shadow:none}
+.card.r-common{border-left-color:#8a9bb5}
+.card.r-rare{border-left-color:var(--sky)}
+.card.r-epic{border-left-color:var(--ame)}
+.card.boss{border-color:var(--ame);background:#221d52}
+.card.won{border-left-color:var(--teal)}
+.card.fail{border-color:var(--coral);box-shadow:none}
+.card h3{font-size:19px;font-weight:400;color:#fff}
+.xp{color:var(--gold)}
+.r-rare .xp{color:var(--sky-l)} .r-epic .xp,.boss .xp{color:var(--ame-l)}
+.type{background:var(--panel2);color:var(--sky-l);font-weight:400}
+.badge{font-weight:400;font-size:14px}
+.b-green{background:var(--teal);color:#052a27}
+.b-red{background:var(--coral);color:#2b0d08}
+.b-grey{background:var(--panel2);color:var(--sky-l)}
+.b-orange{background:var(--orange-soft);color:var(--orange)}
+.b-boss{background:var(--ame);color:#f3efff;margin-left:6px}
+.rv-pending{background:#122a50;color:var(--sky-l)}
+.rv-pass{background:#0f3a40;color:var(--teal-l)}
+.rv-fail{background:#3d2033;color:#ffc1b8}
+.sent{background:#0f2548;color:#d4e2f2}
+.empty{color:var(--muted);font-size:18px}
+.banner{background:#3d2033;color:#ffc1b8}
+
+/* แจ้งเตือนเควสที่ต้องแก้ */
+.fail-alert{background:#2a1d3d;border:2px solid var(--coral);box-shadow:none}
+.fa-head svg,.fa-head b{color:var(--coral)}
+.fa-title{color:#fff;text-decoration-color:var(--coral)}
+.fa-note{color:#ffc1b8}
+.fail-alert li + li{border-top-color:#4a2c48}
+@keyframes flash{0%,40%{box-shadow:0 0 0 6px rgba(240,106,90,.55)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* ปุ่ม */
+.btn{background:var(--gold);color:var(--gold-ink);font-family:inherit;font-size:17px;border-bottom:4px solid #b9821c;border-radius:14px}
+.btn:hover{background:#f6c868}
+.btn:not(:disabled):active{transform:translateY(2px);border-bottom-width:2px}
+.btn.ghost{background:var(--panel2);color:var(--ink);border-bottom:4px solid #12284a}
+.btn.ghost:hover{background:#264a82}
+.fail .btn:not(.ghost){background:var(--coral);color:#2b0d08;border-bottom-color:#a83d30}
+.sample-btn{background:#0f2548;border:2px dashed var(--teal);color:var(--ink)}
+.sample-btn:hover{background:#143059}
+.sample-btn svg,.sample-btn b{color:var(--teal-l)}
+.sample-btn small,.sample-wait{color:var(--muted)}
+
+/* ประกาศ */
+.ann-btn{background:#2b2a1a;border:2px solid var(--gold);color:#ffe2a3}
+.ann-btn b{background:var(--gold);color:var(--gold-ink)}
+
+/* หน้าต่างส่งงาน / ประกาศ / ตัวอย่าง */
+.sheet,.ann-card,.samp-head,.samp-note,.s-item{background:var(--card);color:var(--ink)}
+.sheet{border-top:3px solid var(--gold)}
+.ann-card{border:3px solid var(--gold)}
+.ann-top{border-bottom-color:var(--gold)}
+.ann-body{color:#e3edf8}
+.ann-body a{color:var(--gold)}
+.ann-item{border:2px solid var(--line)}
+.samp-card{background:var(--bg)}
+.samp-x{background:var(--panel2);color:var(--ink)}
+.samp-note{border-bottom-color:var(--line)}
+.s-item{border:2px solid var(--line)}
+.s-img{background:#0f2548;border-color:var(--line)}
+.drop{background:#0f2548;border:2px dashed var(--gold);color:var(--gold)}
+#fileList li{background:#0f2548;border:2px solid var(--line)}
+.fthumb{background-color:var(--panel2)}
+.fbar{background:#0a1730}
+.fbar i{background:var(--gold)}
+.fstate.ok{color:var(--teal-l)}
+.fdel:hover{background:#3d2033;color:var(--coral)}
+#mMsg.err,#pinMsg{color:var(--coral)}
+.q label.choice{border:2px solid var(--line);background:#0f2548}
+.choice:hover{border-color:var(--sky)}
+.cl{background:var(--panel2);color:var(--muted)}
+.choice:has(input:checked){border-color:var(--gold);background:#2b2a1a}
+.choice:has(input:checked) .cl{background:var(--gold);color:var(--gold-ink)}
+.q textarea{background:#0a1730;border:2px solid var(--line);color:var(--ink)}
+.q textarea:focus{outline:2px solid var(--gold)}
+#loading{background:rgba(14,31,61,.8);color:var(--gold)}
+.toast{background:var(--gold);color:var(--gold-ink);font-size:16px}
+.syncing{background:#0a1730;color:var(--gold);border:1px solid var(--line)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold)}
+::selection{background:var(--gold);color:var(--gold-ink)}
+
+/* ฉลองเลเวลอัป / เควสสำเร็จ */
+.celeb{position:fixed;inset:0;z-index:50;display:grid;place-items:center;pointer-events:auto;background:rgba(6,14,30,.55);animation:cfade 2.6s ease forwards}
+.celeb-card{display:grid;justify-items:center;gap:4px;background:var(--card);border:3px solid var(--gold);border-radius:24px;padding:22px 30px;text-align:center;max-width:86vw;animation:cpop .5s cubic-bezier(.2,1.6,.4,1)}
+.celeb-card svg{width:64px;height:64px;fill:var(--gold);stroke:#fff3d0;stroke-width:1;animation:cspin 1.2s ease-out}
+.celeb-card b{font-family:'Chonburi',serif;font-weight:400;font-size:28px;color:var(--gold)}
+.celeb-card span{font-size:17px;color:var(--ink)}
+@keyframes cpop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes cspin{from{transform:rotate(-180deg) scale(.3)}to{transform:none}}
+@keyframes cfade{0%,80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .celeb,.celeb-card,.celeb-card svg{animation:none}
+  .exp-bar i{transition:none}
+}
+a.btn{display:block;text-align:center;text-decoration:none}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ระบบส่งงาน</title>
-<meta name="theme-color" content="#1a2332">
+<meta name="theme-color" content="#0e1f3d">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -189,6 +189,8 @@
   .syncing.hidden{display:none}
 </style>
 <link rel="stylesheet" href="../theme.css">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Itim&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="rpg.css">
 </head>
 <body>
 <header>
@@ -230,13 +232,23 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
       <span id="annBtnText">ประกาศจากครู</span><b id="annBtnCount"></b>
     </button>
-    <div class="score">
-      <div>
-        <div class="score-label">คะแนนปัจจุบัน</div>
-        <div class="score-note" id="scoreNote"></div>
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="crest" aria-hidden="true"><svg viewBox="0 0 64 72"><path d="M32 3 59 13v20c0 18-12 30-27 36C17 63 5 51 5 33V13z"/></svg><span id="heroLv">1</span></div>
+      <div class="hero-main">
+        <small>เลเวล <span id="heroLvTxt">1</span></small>
+        <h2 id="heroTitle">ผู้เริ่มดำน้ำ</h2>
       </div>
-      <div class="score-num"><span id="scoreVal">–</span><small id="scoreFull"></small></div>
-    </div>
+      <div class="exp">
+        <div class="exp-top"><span>EXP (คะแนนรวม)</span><b><span id="scoreVal">–</span><small id="scoreFull"></small></b></div>
+        <div class="exp-bar" role="progressbar" aria-labelledby="heroTitle" aria-valuemin="0" id="expBar"><i id="expFill"></i></div>
+        <div class="exp-note" id="scoreNote"></div>
+      </div>
+      <div class="gems">
+        <div class="gem g-pass"><b id="gPass">0</b><span>เควสสำเร็จ</span></div>
+        <div class="gem g-wait"><b id="gWait">0</b><span>รอครูตรวจ</span></div>
+        <div class="gem g-fail"><b id="gFail">0</b><span>ต้องแก้</span></div>
+      </div>
+    </section>
     <div id="failAlert" class="fail-alert hidden" role="alert"></div>
     <div class="tabs">
       <button id="tabPending" class="tab on" onclick="setTab('pending')">งานค้าง</button>
@@ -520,26 +532,70 @@ function openAnnList() {
 
 function setTab(t) { state.tab = t; renderTasks(); }
 
+const LEVELS = ['ผู้เริ่มดำน้ำ', 'นักเก็บเปลือกหอย', 'ผู้สังเกตแพลงก์ตอน', 'นักสำรวจแนวปะการัง', 'นักสำรวจเซลล์',
+  'ผู้ถอดรหัสยีน', 'อัศวินโครโมโซม', 'จอมเวทเอนไซม์', 'ปราชญ์ชีววิทยา', 'ตำนานแห่งห้วงลึก'];
+const round1 = n => Math.round(n * 10) / 10;
 function renderScore(s) {
-  const has = s && typeof s.total === 'number';
+  state.score = s;
+  const has = s && typeof s.total === 'number', full = (s && s.full) || 100;
+  const pct = has ? Math.max(0, Math.min(100, s.total / full * 100)) : 0;
+  const lv = Math.min(10, Math.floor(pct / 10) + 1);
   $('scoreVal').textContent = has ? s.total : '–';
-  $('scoreFull').textContent = '/ ' + ((s && s.full) || 100);
-  $('scoreNote').textContent = has ? 'คะแนนเก็บ + สอบ ที่ครูกรอกแล้ว' : 'ยังไม่มีคะแนน';
+  $('scoreFull').textContent = ' / ' + full;
+  $('heroLv').textContent = lv; $('heroLvTxt').textContent = lv;
+  $('heroTitle').textContent = LEVELS[lv - 1];
+  $('expFill').style.width = pct + '%';
+  $('expBar').setAttribute('aria-valuemax', full); $('expBar').setAttribute('aria-valuenow', has ? s.total : 0);
+  const need = round1(lv * full / 10 - (has ? s.total : 0));
+  $('scoreNote').textContent = !has ? 'ยังไม่มีคะแนน ส่งเควสแรกเพื่อเริ่มเก็บ EXP'
+    : lv >= 10 ? 'เลเวลสูงสุดแล้ว สุดยอด!' : `อีก ${need} คะแนน ขึ้นเลเวล ${lv + 1} ${LEVELS[lv]}`;
+  if (has && state.student) {
+    const k = `lv:${state.room}:${state.student.no}`, prev = Number(load(k));
+    if (prev && lv > prev) celebrate('เลเวลอัป!', `เลเวล ${lv} ${LEVELS[lv - 1]}`);
+    store(k, String(lv));
+  }
 }
-
+function renderGems() {
+  const t = state.tasks || [];
+  const prac = x => ['practice', 'pedigree', 'diagnostic', 'midterm'].includes(x.type);
+  $('gPass').textContent = t.filter(x => x.review === 'pass' || (prac(x) && x.submitted)).length;
+  $('gWait').textContent = t.filter(x => !prac(x) && x.submitted && x.review !== 'pass' && x.review !== 'fail').length;
+  $('gFail').textContent = t.filter(x => x.review === 'fail').length;
+  if (!state.student) return;
+  const k = `pass:${state.room}:${state.student.no}`, now = t.filter(x => x.review === 'pass').map(x => x.id);
+  const was = load(k);
+  if (was != null) {
+    const old = new Set(was.split(',')), fresh = t.filter(x => x.review === 'pass' && !old.has(x.id));
+    if (fresh.length) celebrate('เควสสำเร็จ!', fresh.length === 1 ? fresh[0].title : `ผ่าน ${fresh.length} เควสใหม่`);
+  }
+  store(k, now.join(','));
+}
+let CELEB_Q = [], CELEB_ON = false;
+function celebrate(head, sub) { CELEB_Q.push([head, sub]); if (!CELEB_ON) nextCelebrate(); }
+function nextCelebrate() {
+  const c = CELEB_Q.shift(); if (!c) { CELEB_ON = false; return; }
+  CELEB_ON = true;
+  const d = document.createElement('div'); d.className = 'celeb'; d.setAttribute('role', 'status');
+  d.innerHTML = `<div class="celeb-card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.2 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg><b></b><span></span></div>`;
+  d.querySelector('b').textContent = c[0]; d.querySelector('span').textContent = c[1];
+  d.onclick = () => d.remove();
+  document.body.appendChild(d);
+  setTimeout(() => { d.remove(); nextCelebrate(); }, 2600);
+}
 function renderTasks() {
   const pending = state.tasks.filter(t => !t.submitted);
   const rank = { fail: 0, pending: 1, pass: 2 };
   const done = state.tasks.filter(t => t.submitted).sort((a, b) => (rank[a.review] ?? 1) - (rank[b.review] ?? 1));
   const fails = done.filter(t => t.review === 'fail').length;
-  $('tabPending').textContent = `งานค้าง (${pending.length})`;
+  $('tabPending').textContent = `เควสที่ยังไม่ส่ง (${pending.length})`;
   $('tabDone').innerHTML = `ส่งแล้ว (${done.length})${fails ? `<span class="dot" aria-label="ต้องแก้ ${fails} งาน">${fails}</span>` : ''}`;
   $('tabPending').classList.toggle('on', state.tab === 'pending');
   $('tabDone').classList.toggle('on', state.tab === 'done');
   renderFailAlert(done.filter(t => t.review === 'fail'));
+  renderGems();
   const list = state.tab === 'pending' ? pending : done;
   $('tasks').innerHTML = list.length ? list.map(card).join('')
-    : `<div class="empty">${state.tab === 'pending' ? 'ไม่มีงานค้าง เยี่ยมมาก' : 'ยังไม่มีงานที่ส่ง'}</div>`;
+    : `<div class="empty">${state.tab === 'pending' ? 'เคลียร์เควสครบแล้ว เยี่ยมมาก' : 'ยังไม่มีงานที่ส่ง'}</div>`;
 }
 
 /* แจ้งเตือนงานที่ตรวจไม่ผ่าน: แสดงทั้งสองแท็บ จนกว่านักเรียนจะแก้แล้วส่งใหม่ */
@@ -547,7 +603,7 @@ const X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function renderFailAlert(fails) {
   const el = $('failAlert');
   if (!fails.length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
-  const head = `<div class="fa-head">${X_ICON}<div><b>มีงานที่ตรวจไม่ผ่าน ${fails.length} งาน</b>
+  const head = `<div class="fa-head">${X_ICON}<div><b>มีเควสที่ต้องแก้ ${fails.length} งาน</b>
     <span>${state.tab === 'done' ? 'อ่านสิ่งที่ครูให้แก้ แล้วกดส่งใหม่ในงานนั้น' : 'แก้ตามที่ครูบอก แล้วส่งใหม่ให้ครูตรวจอีกครั้ง'}</span></div></div>`;
   const items = fails.map(t => `<li><button type="button" onclick="goFail('${esc(t.id)}')">
       <span class="fa-title">${esc(t.title)}</span>${t.note ? `<span class="fa-note">ครูบอกว่า: ${esc(t.note)}</span>` : ''}
@@ -566,8 +622,8 @@ function goFail(id) {
 function practiceCard(t) {
   const done = t.submitted, ped = t.type === 'pedigree', diag = t.type === 'diagnostic', mid = t.type === 'midterm';
   const page = mid ? '../midterm/' : diag ? '../diagnostic/' : ped ? '../pedigree/' : '../practice/', what = diag ? 'แบบวินิจฉัย' : mid ? 'แนวข้อสอบ' : 'แบบฝึก';
-  return `<article class="card" id="task-${esc(t.id)}">
-    <div class="card-top"><span><span class="type">${diag ? 'แบบวินิจฉัย' : mid ? 'แนวข้อสอบ' : ped ? 'แบบฝึกพงศาวลี' : 'แบบฝึก'}</span>${esc(t.period)} · ${esc(t.full)} คะแนน</span>${done ? '<span class="badge b-green">ทำแล้ว</span>' : ''}</div>
+  return `<article class="card ${mid ? 'boss' : rarity(t)}" id="task-${esc(t.id)}">
+    <div class="card-top"><span><span class="type">${diag ? 'แบบวินิจฉัย' : mid ? 'แนวข้อสอบ' : ped ? 'แบบฝึกพงศาวลี' : 'แบบฝึก'}</span>${esc(t.period)} · <span class="xp">+${esc(t.full)} EXP</span></span>${mid ? '<span class="badge b-boss">บอส</span>' : ''}${done ? '<span class="badge b-green">ทำแล้ว</span>' : ''}</div>
     <h3>${esc(t.title)}</h3>
     ${t.desc ? `<p class="desc">${esc(t.desc)}</p>` : ''}
     <p class="due">${t.dueText ? 'กำหนดส่ง ' + esc(t.dueText) : 'ไม่มีกำหนดส่ง'} · ${diag ? 'ใช้หาว่าเราเข้าใจตรงไหนแล้ว ตรงไหนยังติด · ทำซ้ำได้' : 'ทำซ้ำได้ ระบบเก็บคะแนนครั้งที่ดีที่สุด'}</p>
@@ -576,12 +632,13 @@ function practiceCard(t) {
   </article>`;
 }
 
+const rarity = t => { const f = Number(t.full) || 0; return f >= 5 ? 'r-epic' : f >= 3 ? 'r-rare' : 'r-common'; };
 function card(t) {
   if (t.type === 'practice' || t.type === 'pedigree' || t.type === 'diagnostic' || t.type === 'midterm') return practiceCard(t);
   let badge = '';
   if (!t.submitted) badge = t.overdue ? '<span class="badge b-red">เลยกำหนด</span>' : '';
-  else badge = { pass: '<span class="badge b-green">ผ่าน</span>', fail: '<span class="badge b-red">ไม่ผ่าน · ต้องแก้</span>' }[t.review]
-    || '<span class="badge b-grey">รอตรวจ</span>';
+  else badge = { pass: '<span class="badge b-green">เควสสำเร็จ</span>', fail: '<span class="badge b-red">ต้องแก้ ลองอีกครั้ง</span>' }[t.review]
+    || '<span class="badge b-grey">รอครูตรวจ</span>';
   const late = t.submitted && t.status === 'ส่งช้า' ? ' · <span style="color:var(--orange)">ส่งช้า</span>' : '';
   const quiz = t.type === 'quiz';
   const files = quiz ? '' : t.files.map(f => `<li>${esc(f.name)}</li>`).join('');
@@ -591,13 +648,13 @@ function card(t) {
     : quiz ? (t.submitted ? 'แก้ไขคำตอบ' : 'ตอบคำถาม') : (t.submitted ? 'แก้ไข / ส่งใหม่' : 'ส่งงาน');
   const RV = {
     pending: ['rv-pending', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'รอครูตรวจ'],
-    pass: ['rv-pass', '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', 'ตรวจแล้ว ผ่าน'],
-    fail: ['rv-fail', '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>', 'ไม่ผ่าน กรุณาแก้ไขแล้วส่งใหม่']
+    pass: ['rv-pass', '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', 'เควสสำเร็จ ครูตรวจผ่านแล้ว'],
+    fail: ['rv-fail', '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>', 'ยังไม่ผ่าน แก้ตามที่ครูแนะนำแล้วส่งใหม่']
   }[t.review];
   const review = t.submitted && RV ? `<div class="review ${RV[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RV[1]}</svg>
       <div><b>${RV[2]}</b>${t.note ? `<p>ครู: ${esc(t.note)}</p>` : ''}</div></div>` : '';
-  return `<article class="card${fail ? ' fail' : ''}" id="task-${esc(t.id)}">
-    <div class="card-top"><span>${typeTag}${esc(t.period)} · ${esc(t.full)} คะแนน</span>${badge}</div>
+  return `<article class="card ${rarity(t)}${fail ? ' fail' : ''}${t.review === 'pass' ? ' won' : ''}" id="task-${esc(t.id)}">
+    <div class="card-top"><span>${typeTag}${esc(t.period)} · <span class="xp">+${esc(t.full)} EXP</span></span>${badge}</div>
     <h3>${esc(t.title)}</h3>
     ${t.desc ? `<p class="desc">${esc(t.desc)}</p>` : ''}
     <p class="due">${t.dueText ? 'กำหนดส่ง ' + esc(t.dueText) : 'ไม่มีกำหนดส่ง'}</p>
